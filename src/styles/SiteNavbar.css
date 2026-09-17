@@ -1,0 +1,320 @@
+.site-navbar {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 48px;
+  z-index: 10;
+}
+
+/* Variante para superponerse al hero de Home */
+.site-navbar--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent);
+}
+
+/* Variante para páginas internas (sin imagen de fondo) */
+.site-navbar--solid {
+  position: sticky;
+  top: 0;
+  background-color: #241505;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: "Playfair Display", serif;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.brand-est {
+  color: #c99a5b;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+}
+
+.site-navbar a {
+  text-decoration: none;
+  color: #f2ece2;
+  font-weight: 600;
+  font-size: 0.95rem;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+/* Hover elegante con subrayado animado */
+.site-navbar a::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background-color: #c99a5b;
+  transition: width 0.3s ease;
+}
+
+.site-navbar a:hover {
+  color: #c99a5b;
+}
+
+.site-navbar a:hover::after {
+  width: 100%;
+}
+
+.site-navbar a.active {
+  color: #c99a5b;
+}
+
+.site-navbar a.active::after {
+  width: 100%;
+}
+
+/* Bloque de autenticación / reserva */
+.navbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.auth-link {
+  white-space: nowrap;
+}
+
+/* Avatar de cuenta + menú desplegable */
+.navbar-account {
+  position: relative;
+}
+
+.navbar-session-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(201, 154, 91, 0.12);
+  border: 1px solid rgba(201, 154, 91, 0.4);
+  border-radius: 999px;
+  padding: 7px 20px 7px 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.navbar-session-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(201, 154, 91, 0.35);
+  background: rgba(201, 154, 91, 0.2);
+}
+
+.navbar-avatar-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #c99a5b;
+  background: rgba(201, 154, 91, 0.18);
+  color: #f4e4c9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.navbar-avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.navbar-avatar-initials {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Punto verde que confirma, de forma explícita, que hay una sesión activa */
+.navbar-session-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: #3fb559;
+  border: 2px solid #241505;
+}
+
+.navbar-session-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  text-align: left;
+}
+
+.navbar-session-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #3fb559;
+  line-height: 1;
+}
+
+.navbar-session-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f4e4c9;
+  line-height: 1.2;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #eee3d0;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(36, 21, 5, 0.18);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  z-index: 20;
+  animation: navbar-menu-fade 0.15s ease;
+}
+
+@keyframes navbar-menu-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar-account-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #241505 !important;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.navbar-account-item::after {
+  display: none;
+}
+
+.navbar-account-item:hover {
+  background: #f9f2e4;
+}
+
+.navbar-account-item.logout {
+  color: #9b2b2b !important;
+}
+
+.navbar-account-item.logout:hover {
+  background: #fbeceb;
+}
+
+.reserve-button {
+  background-color: #f4f1ea;
+  color: #1a1208 !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  padding: 12px 26px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.reserve-button::after {
+  display: none;
+}
+
+.reserve-button:hover {
+  background-color: #c99a5b;
+  color: #1a1208 !important;
+  transform: translateY(-2px);
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .site-navbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 16px 24px;
+  }
+
+  .nav-links {
+    gap: 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* El degradado del hero se desvanece muy rápido para cubrir varias
+     filas apiladas; en móvil se vuelve fondo sólido para que todo
+     siga siendo legible sobre la foto. */
+  .site-navbar--overlay {
+    background: rgba(20, 13, 6, 0.94);
+  }
+
+  /* Ya existe el mismo CTA dentro del hero; repetirlo aquí solo
+     agrega una fila más antes del contenido. */
+  .site-navbar--overlay .reserve-button {
+    display: none;
+  }
+
+  /* En pantallas angostas el avatar con el punto verde ya es
+     suficientemente diciente; el nombre se recorta si no cabe. */
+  .navbar-session-text {
+    display: none;
+  }
+
+  .navbar-session-btn {
+    padding: 3px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+  }
+}

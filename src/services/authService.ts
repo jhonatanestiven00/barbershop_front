@@ -2,14 +2,16 @@
 import apiClient from "./apiClient";
 
 interface LoginData {
-  username: string;
+  identifier: string; // correo o teléfono
   password: string;
 }
 
 interface RegisterData {
-  username: string;
   email: string;
+  first_name: string;
+  phone: string;
   password: string;
+  password2: string;
 }
 
 // 🔐 LOGIN

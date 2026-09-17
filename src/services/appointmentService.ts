@@ -1,9 +1,11 @@
 import apiClient from "./apiClient";
 
 // 🔹 Tipo de datos de una cita (según tu backend)
+// "client" no se envía: el backend lo asigna automáticamente
+// desde el usuario autenticado (ver AppointmentViewSet.perform_create).
 export interface Appointment {
   id?: number;
-  client: number;
+  client?: number;
   barber: number;
   service: number;
   start_datetime: string;
@@ -59,6 +61,103 @@ export const updateAppointment = async (id: number, data: Appointment) => {
     return response.data;
   } catch (error: any) {
     console.error("Error actualizando cita:", error?.response?.data || error);
+    throw error;
+  }
+};
+
+// ======================================================
+// 🔥 CAMBIAR ESTADO DE UNA CITA (uso del barbero/admin)
+// ======================================================
+export type AppointmentStatus =
+  | "scheduled"
+  | "cancelled_client"
+  | "cancelled_barber"
+  | "completed";
+
+export const updateAppointmentStatus = async (
+  id: number,
+  status: AppointmentStatus,
+) => {
+  try {
+    const response = await apiClient.patch(`/appointments/${id}/status/`, { status });
+    return response.data;
+  } catch (error: any) {
+    console.error("Error actualizando estado de la cita:", error?.response?.data || error);
+    throw error;
+  }
+};
+
+// ======================================================
+// 🔥 DISPONIBILIDAD REAL (respeta horario del barbero,
+// conflictos con otras citas, etc. — reglas del negocio)
+// ======================================================
+export interface AvailabilitySlot {
+  start: string; // "HH:MM"
+  end: string;
+}
+
+export const getAvailability = async (
+  barberId: number,
+  serviceId: number,
+  date: string, // "YYYY-MM-DD"
+): Promise<AvailabilitySlot[]> => {
+  try {
+    const response = await apiClient.get("/appointments/availability/", {
+      params: { barber_id: barberId, service_id: serviceId, date },
+    });
+    return response.data.available_slots;
+  } catch (error: any) {
+    console.error("Error consultando disponibilidad:", error?.response?.data || error);
+    throw error;
+  }
+};
+
+// ======================================================
+// 🔥 DISPONIBILIDAD DE UN MES (para pintar el calendario)
+// ======================================================
+export type DayStatus = "available" | "full" | "closed";
+
+export const getMonthAvailability = async (
+  barberId: number,
+  serviceId: number,
+  year: number,
+  month: number, // 1-12
+): Promise<Record<string, DayStatus>> => {
+  try {
+    const response = await apiClient.get("/appointments/availability/month/", {
+      params: { barber_id: barberId, service_id: serviceId, year, month },
+    });
+    return response.data.days;
+  } catch (error: any) {
+    console.error(
+      "Error consultando disponibilidad del mes:",
+      error?.response?.data || error,
+    );
+    throw error;
+  }
+};
+
+// ======================================================
+// 🔥 PERFIL DE PREFERENCIAS (inferido del historial real de
+// citas del cliente; ver apps/appointments/preferences.py)
+// ======================================================
+export interface ClientPreferences {
+  has_enough_data: boolean;
+  total_appointments: number;
+  favorite_service: { id: number; name: string } | null;
+  favorite_barber: { id: number; name: string } | null;
+  preferred_time_band: "mañana" | "tarde" | "noche" | null;
+}
+
+export const getPreferences = async (): Promise<ClientPreferences> => {
+  try {
+    const response = await apiClient.get("/appointments/preferences/");
+    return response.data;
+  } catch (error: any) {
+    console.error(
+      "Error consultando el perfil de preferencias:",
+      error?.response?.data || error,
+    );
     throw error;
   }
 };

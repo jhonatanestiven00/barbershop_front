@@ -1,45 +1,61 @@
-.profile-wrapper {
+.profile-page {
   min-height: 100vh;
-  background: #f9f9f9; /* Fondo claro */
-  color: #222;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  background: #f3f1ec;
+  color: #241c14;
   font-family: "Poppins", sans-serif;
-  padding: 4rem 1rem;
 }
 
-/* HEADER */
-.profile-header {
+/* INTRO */
+.profile-intro {
   text-align: center;
-  margin-bottom: 3rem;
+  padding: 2.5rem 2rem 1.5rem;
 }
 
-.profile-header h1 {
-  font-size: 2.5rem;
-  color: #0f3d2e; /* verde oscuro principal */
-  margin-bottom: 0.5rem;
-  letter-spacing: 1px;
+.profile-intro h1 {
+  font-family: "Playfair Display", serif;
+  color: #241505;
+  font-size: 2rem;
+  margin: 0 0 8px;
 }
 
-.profile-header p {
-  color: #555;
-  font-size: 1.1rem;
-  letter-spacing: 0.5px;
+.profile-intro p {
+  color: #6b5f4f;
+  font-size: 1rem;
+  margin: 0;
 }
 
-/* CONTENEDOR PRINCIPAL */
+/* CONTENEDOR */
 .profile-content {
   display: flex;
-  gap: 3rem;
+  justify-content: center;
+  padding: 0 2rem 4rem;
+}
+
+.empty-state {
+  color: #8a7e6c;
+  font-style: italic;
+}
+
+/* Dos columnas: perfil a la izquierda, perfil de IA a la derecha,
+   corrido hacia abajo para que no se vea como dos cajas iguales
+   pegadas, sino como un layout más editorial. */
+.profile-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  width: 900px;
+  max-width: 100%;
+}
+
+.profile-card {
+  display: flex;
+  gap: 2.5rem;
   background: #fff;
-  padding: 3rem;
-  border-radius: 20px;
-  width: 850px;
-  max-width: 95%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  border: 1px solid #eaeaea;
-  transition: all 0.3s ease;
+  padding: 2.5rem;
+  border-radius: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+  box-shadow: 0 10px 30px rgba(36, 21, 5, 0.08);
 }
 
 /* LADO IZQUIERDO */
@@ -47,86 +63,301 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 180px;
 }
 
 .profile-avatar {
-  width: 160px;
-  height: 160px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
-  border: 3px solid #0f3d2e;
+  border: 3px solid #c99a5b;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f5ec;
+  color: #c99a5b;
+  box-shadow: 0 4px 14px rgba(201, 154, 91, 0.25);
+  margin-bottom: 4px;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  margin-bottom: 1rem;
-  box-shadow: 0 0 15px rgba(15, 61, 46, 0.2);
 }
 
-.change-photo-btn {
+.profile-name {
+  font-family: "Playfair Display", serif;
+  font-size: 1.2rem;
+  color: #241505;
+  font-weight: 700;
+}
+
+.profile-role {
+  font-size: 0.85rem;
+  color: #6b5f4f;
+  text-transform: capitalize;
+}
+
+.photo-link-btn {
   background: none;
-  border: 1px solid #0f3d2e;
-  color: #0f3d2e;
-  padding: 0.5rem 1.2rem;
-  border-radius: 25px;
+  border: none;
+  color: #c99a5b;
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s ease;
-  font-weight: 500;
+  padding: 4px 0;
+  margin-top: 4px;
 }
 
-.change-photo-btn:hover {
-  background: #c9a227; /* dorado */
-  border-color: #c9a227;
-  color: #fff;
+.photo-link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.photo-link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.photo-link-btn.cancel {
+  color: #6b5f4f;
+}
+
+.photo-form {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2dbcb;
+  background: #f9f7f2;
+  font-size: 0.85rem;
+  font-family: "Poppins", sans-serif;
+  color: #241c14;
+}
+
+.photo-form input:focus {
+  outline: none;
+  border-color: #c99a5b;
+  background: #fff;
+}
+
+.photo-form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
 }
 
 /* LADO DERECHO */
 .profile-right {
   flex: 1;
+  min-width: 0;
 }
 
 .profile-field {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.1rem;
 }
 
 .profile-field label {
-  font-size: 0.9rem;
-  color: #0f3d2e;
-  margin-bottom: 0.3rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4a4030;
+  margin-bottom: 6px;
 }
 
 .profile-field input {
-  padding: 0.8rem 1rem;
+  padding: 11px 14px;
   border-radius: 8px;
-  border: 1px solid #ccc;
-  background: #fdfdfd;
-  color: #333;
-  font-size: 1rem;
-  transition: border 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid #e2dbcb;
+  background: #f9f7f2;
+  color: #241c14;
+  font-size: 0.95rem;
+  font-family: "Poppins", sans-serif;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.profile-field input:focus {
+.profile-field input:read-only {
+  color: #6b5f4f;
+}
+
+.profile-field input:not(:read-only):focus {
   outline: none;
-  border-color: #0f3d2e;
-  box-shadow: 0 0 8px rgba(15, 61, 46, 0.2);
+  border-color: #c99a5b;
+  background: #fff;
 }
 
-/* BOTÓN EDITAR */
-.edit-profile-btn {
-  margin-top: 1.5rem;
-  width: 100%;
-  background: #0f3d2e;
-  color: #fff;
-  border: none;
-  padding: 1rem;
-  border-radius: 30px;
-  font-size: 1rem;
+/* Alert */
+.alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-.edit-profile-btn:hover {
-  background: #c9a227; /* dorado */
-  transform: scale(1.03);
-  box-shadow: 0 5px 15px rgba(201, 162, 39, 0.3);
+.alert.error {
+  background: #fbeceb;
+  color: #9b2b2b;
+  border: 1px solid #f3c6c6;
+}
+
+.alert.success {
+  background: #eef7ec;
+  color: #1f6b2e;
+  border: 1px solid #d3ecce;
+}
+
+/* BOTONES */
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 0.5rem;
+}
+
+.edit-profile-btn {
+  flex: 1;
+  background: #c99a5b;
+  color: #1a1208;
+  border: none;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.edit-profile-btn:hover:not(:disabled) {
+  background: #d6ab6f;
+  transform: translateY(-2px);
+}
+
+.edit-profile-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background: transparent;
+  color: #6b5f4f;
+  border: 1px solid #e2dbcb;
+  padding: 13px 20px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  border-color: #c99a5b;
+  color: #241505;
+}
+
+/* PERFIL DE PREFERENCIAS (inferido con IA a partir del historial) */
+/* Tarjeta independiente a la derecha del perfil, corrida hacia abajo
+   (margin-top) para que el layout se sienta editorial y no como dos
+   cajas iguales pegadas una junto a la otra. */
+.preferences-card {
+  flex: 0 0 260px;
+  margin-top: 3.5rem;
+  background: #fbf6ea;
+  border: 1px solid #f0e9d8;
+  border-radius: 16px;
+  padding: 1.5rem 1.5rem 1.75rem;
+  box-shadow: 0 10px 30px rgba(36, 21, 5, 0.06);
+}
+
+.preferences-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #a3874f;
+}
+
+.preferences-title svg {
+  color: #c99a5b;
+}
+
+.preferences-subtitle {
+  color: #8a7e6c;
+  font-size: 0.78rem;
+  margin: 6px 0 1.1rem;
+}
+
+.preferences-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.preferences-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #eee3d0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  color: #6b5f4f;
+}
+
+.preferences-chip svg {
+  color: #c99a5b;
+  flex-shrink: 0;
+}
+
+.preferences-chip strong {
+  color: #241505;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* RESPONSIVE */
+@media (max-width: 860px) {
+  .profile-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preferences-card {
+    margin-top: 0;
+    flex: 1 1 auto;
+  }
+
+  .preferences-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem;
+  }
+
+  .profile-right {
+    width: 100%;
+  }
 }

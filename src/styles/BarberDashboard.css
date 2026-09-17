@@ -1,0 +1,341 @@
+.barber-page {
+  min-height: 100vh;
+  background: #f3f1ec;
+  color: #241c14;
+  font-family: "Poppins", sans-serif;
+}
+
+.barber-loading {
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+/* ======== SALUDO ======== */
+.barber-intro {
+  text-align: center;
+  padding: 2.5rem 2rem 1.5rem;
+}
+
+.barber-intro h1 {
+  font-family: "Playfair Display", serif;
+  color: #241505;
+  font-size: 2rem;
+  margin: 0 0 8px;
+}
+
+.barber-intro p {
+  color: #6b5f4f;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.barber-toast {
+  max-width: 1100px;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2rem;
+}
+
+/* ======== LAYOUT ======== */
+.barber-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem 4rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.barber-panel-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(36, 21, 5, 0.08);
+}
+
+.barber-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Playfair Display", serif;
+  color: #241505;
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+}
+
+/* Toggle Lista / Agenda */
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  background: #f2ede1;
+  border-radius: 8px;
+  padding: 3px;
+  margin: 0 0 1.1rem;
+  width: fit-content;
+}
+
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #6b5f4f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-toggle button.active {
+  background: #fff;
+  color: #241505;
+  box-shadow: 0 2px 6px rgba(36, 21, 5, 0.1);
+}
+
+.muted {
+  color: #6b5f4f;
+  font-size: 0.88rem;
+  margin: 0 0 1.2rem;
+}
+
+.empty-state {
+  color: #8a7e6c;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* ======== CITAS ======== */
+.barber-appt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.barber-appt-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f9f7f2;
+  border: 1px solid #eee3d0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.barber-appt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.barber-appt-service {
+  font-weight: 700;
+  color: #241505;
+}
+
+.barber-appt-client {
+  font-size: 0.85rem;
+  color: #6b5f4f;
+}
+
+.barber-appt-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #8a7e6c;
+}
+
+.barber-appt-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.barber-status-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.status-scheduled {
+  background: #e0edff;
+  color: #2b5a8c;
+}
+
+.status-completed {
+  background: #e6f4e8;
+  color: #1f6b2e;
+}
+
+.status-cancelled_client,
+.status-cancelled_barber {
+  background: #fbeceb;
+  color: #9b2b2b;
+}
+
+.barber-appt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 220px;
+}
+
+/* ======== DISPONIBILIDAD ======== */
+.barber-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barber-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  background: #f9f7f2;
+  border: 1px solid #eee3d0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.barber-schedule-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #241505;
+  min-width: 110px;
+  cursor: pointer;
+}
+
+.barber-schedule-toggle input {
+  accent-color: #c99a5b;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.barber-schedule-times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #6b5f4f;
+}
+
+.barber-schedule-times input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #e2dbcb;
+  background: #fff;
+  font-size: 0.85rem;
+  font-family: "Poppins", sans-serif;
+}
+
+.barber-schedule-error {
+  width: 100%;
+  font-size: 0.78rem;
+  color: #9b2b2b;
+}
+
+/* ======== BOTONES Y ALERTAS ======== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.btn.primary {
+  background: #c99a5b;
+  color: #1a1208;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: #d6ab6f;
+  transform: translateY(-2px);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #6b5f4f;
+  border: 1px solid #e2dbcb;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: #c99a5b;
+  color: #241505;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn.small {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.alert.error {
+  background: #fbeceb;
+  color: #9b2b2b;
+  border: 1px solid #f3c6c6;
+}
+
+.alert.success {
+  background: #eef7ec;
+  color: #1f6b2e;
+  border: 1px solid #d3ecce;
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .barber-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .barber-appt-item {
+    flex-direction: column;
+  }
+
+  .barber-appt-side {
+    align-items: flex-start;
+  }
+}
