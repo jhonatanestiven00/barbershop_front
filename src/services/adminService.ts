@@ -57,21 +57,38 @@ export interface ScheduleRow {
   is_active: boolean;
 }
 
+export interface TodayRow {
+  id: number;
+  client: string;
+  barber: string;
+  service: string;
+  start: string; // ISO con zona horaria del negocio
+  status: string;
+}
+
+export interface TimelineDay {
+  date: string; // AAAA-MM-DD
+  completed: number;
+  pending: number;
+  cancelled: number;
+}
+
 export interface Dashboard {
   date: string;
+  days: number;
   today: {
     total_appointments: number;
     revenue: number;
-    by_status: { status: string; total: number }[];
+    completed: number;
+    pending: number;
+    cancelled: number;
     busiest_barber: { barber__first_name: string; barber__last_name: string; barber__username: string; total: number } | null;
-    upcoming_appointments: { id: number; client: string; barber: string; service: string; start: string; status: string }[];
+    appointments: TodayRow[];
   };
+  totals: { total: number; pending: number; overdue: number; completed: number; cancelled: number; cancel_rate: number };
   month: { completed: number; revenue: number; top_services: { service: string; total: number }[] };
-  general: {
-    appointments_by_status: { status: string; total: number }[];
-    users_by_role: { role: string; total: number }[];
-    total_appointments: number;
-  };
+  timeline: TimelineDay[];
+  general: { users_by_role: { role: string; total: number }[] };
 }
 
 // ---------------------------------------------------------------- errores legibles
@@ -93,8 +110,8 @@ export const errorMessage = (
 };
 
 // ---------------------------------------------------------------- resumen
-export const getDashboard = async (): Promise<Dashboard> =>
-  (await apiClient.get("/appointments/dashboard/")).data;
+export const getDashboard = async (days = 30): Promise<Dashboard> =>
+  (await apiClient.get("/appointments/dashboard/", { params: { days } })).data;
 
 // ---------------------------------------------------------------- servicios y categorías
 export const listServices = async (): Promise<AdminService[]> =>
