@@ -31,6 +31,7 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
   const location = useLocation();
   const isAuthenticated = Boolean(localStorage.getItem("access"));
   const [isBarber, setIsBarber] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -42,6 +43,7 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
   useEffect(() => {
     if (!isAuthenticated) {
       setIsBarber(false);
+      setIsAdmin(false);
       setProfile(null);
       return;
     }
@@ -49,9 +51,11 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
       .then((data) => {
         setProfile(data);
         setIsBarber(data.role === "barber");
+        setIsAdmin(data.role === "admin" || data.role === "superuser");
       })
       .catch(() => {
         setIsBarber(false);
+        setIsAdmin(false);
         setProfile(null);
       });
   }, [isAuthenticated, location.pathname]);
@@ -133,7 +137,13 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
             Inicio
           </Link>
         </li>
-        {isBarber ? (
+        {isAdmin ? (
+          <li>
+            <Link to="/gestion" className={location.pathname === "/gestion" ? "active" : ""}>
+              Administración
+            </Link>
+          </li>
+        ) : isBarber ? (
           <li>
             <Link
               to="/panel-barbero"
@@ -204,7 +214,7 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
           )
         )}
 
-        {showReserve && !isBarber && (
+        {showReserve && !isBarber && !isAdmin && (
           <Link
             to={isAuthenticated ? "/servicios" : "/registro"}
             className="reserve-button"

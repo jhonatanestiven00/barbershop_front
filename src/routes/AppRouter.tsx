@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import HomePage from "../pages/HomePage";
 import BookingPage from "../pages/BookingPage";
@@ -7,7 +7,7 @@ import ProfilePage from "../pages/ProfilePage";
 import RegisterPage from "../pages/RegisterPage";
 import ServicesPage from "../pages/ServicesPage";
 import AuthMenu from "../components/authMenu";
-import AdminDashboard from "../pages/AdminDashboard";
+import AdminPanelPage from "../pages/AdminPanelPage";
 import BarberDashboardPage from "../pages/BarberDashboardPage";
 
 
@@ -24,7 +24,8 @@ const AppRouter = () => {
     location.pathname === "/login" ||
     location.pathname === "/registro" ||
     location.pathname === "/perfil" ||
-    location.pathname === "/panel-barbero";
+    location.pathname === "/panel-barbero" ||
+    location.pathname === "/gestion";
 
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
@@ -36,7 +37,9 @@ const AppRouter = () => {
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route path="/servicios" element={<ServicesPage />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/gestion" element={<AdminPanelPage />} />
+        {/* El antiguo prototipo de /admin se retiró: ahora la administración exige el rol admin. */}
+        <Route path="/admin" element={<Navigate to="/gestion" replace />} />
         <Route path="/panel-barbero" element={<BarberDashboardPage />} />
 
       </Routes>
