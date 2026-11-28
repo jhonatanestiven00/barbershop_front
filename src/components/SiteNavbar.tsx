@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import "../styles/SiteNavbar.css";
 import { logout } from "../services/authService";
 import { getProfile, type Profile } from "../services/userService";
@@ -33,6 +34,10 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // Menú plegable de la barra en pantallas angostas (celular y tableta vertical).
+  const [navOpen, setNavOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -64,7 +69,30 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
 
   useEffect(() => {
     setMenuOpen(false);
+    setNavOpen(false);
   }, [location.pathname]);
+
+  // El menú plegable se cierra con Escape (devolviendo el foco al botón) y al tocar fuera de la barra.
+  useEffect(() => {
+    if (!navOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setNavOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const handleOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setNavOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    document.addEventListener("mousedown", handleOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("mousedown", handleOutside);
+    };
+  }, [navOpen]);
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -73,12 +101,32 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
   };
 
   return (
-    <nav className={`site-navbar site-navbar--${variant}`}>
+    <nav className={`site-navbar site-navbar--${variant}`} ref={navRef} aria-label="Principal">
       <Link to="/" className="brand">
         <span className="brand-name">BARBER SHOP</span>
         <span className="brand-est">EST. 2026</span>
       </Link>
 
+      <button
+        type="button"
+        ref={toggleRef}
+        className="nav-toggle"
+        aria-label={navOpen ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={navOpen}
+        aria-controls="site-navbar-menu"
+        onClick={() => setNavOpen((prev) => !prev)}
+      >
+        {navOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+      </button>
+
+      <div
+        id="site-navbar-menu"
+        className={`navbar-collapse${navOpen ? " open" : ""}`}
+        onClick={(e) => {
+          // Al elegir un enlace el menú plegable se cierra, aunque ya se esté en esa página.
+          if ((e.target as HTMLElement).closest("a")) setNavOpen(false);
+        }}
+      >
       <ul className="nav-links">
         <li>
           <Link to="/" className={location.pathname === "/" ? "active" : ""}>
@@ -164,6 +212,7 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
             {isAuthenticated ? "Reserva ahora" : "Crear cuenta"}
           </Link>
         )}
+      </div>
       </div>
     </nav>
   );

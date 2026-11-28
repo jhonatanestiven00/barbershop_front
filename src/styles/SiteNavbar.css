@@ -278,43 +278,171 @@
   transform: translateY(-2px);
 }
 
-/* ======== RESPONSIVE ======== */
-@media (max-width: 900px) {
-  .site-navbar {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 16px 24px;
-  }
-
-  .nav-links {
-    gap: 22px;
-  }
+/* ======== MENÚ PLEGABLE ======== */
+/* En pantallas amplias, el contenedor no genera caja: los enlaces y el bloque de
+   cuenta se comportan como hijos directos de la barra, igual que antes. */
+.navbar-collapse {
+  display: contents;
 }
 
-@media (max-width: 640px) {
-  /* El degradado del hero se desvanece muy rápido para cubrir varias
-     filas apiladas; en móvil se vuelve fondo sólido para que todo
-     siga siendo legible sobre la foto. */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  background: rgba(201, 154, 91, 0.12);
+  border: 1px solid rgba(201, 154, 91, 0.4);
+  border-radius: 10px;
+  color: #f4e4c9;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nav-toggle:hover {
+  background: rgba(201, 154, 91, 0.25);
+}
+
+.nav-toggle:focus-visible,
+.site-navbar a:focus-visible,
+.navbar-session-btn:focus-visible,
+.navbar-account-item:focus-visible {
+  outline: 2px solid #c99a5b;
+  outline-offset: 2px;
+}
+
+/* ======== RESPONSIVE ======== */
+/* Hasta 960 px la barra queda en UNA sola fila (marca + botón) y todo lo demás
+   pasa a un panel plegable debajo de ella: no se apila en dos filas. */
+@media (max-width: 960px) {
+  .site-navbar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
   .site-navbar--overlay {
     background: rgba(20, 13, 6, 0.94);
   }
 
-  /* Ya existe el mismo CTA dentro del hero; repetirlo aquí solo
-     agrega una fila más antes del contenido. */
-  .site-navbar--overlay .reserve-button {
+  .brand-name {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+
+  .brand-est {
+    font-size: 0.68rem;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-collapse {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 16px 18px;
+    background-color: #241505;
+    border-top: 1px solid rgba(201, 154, 91, 0.3);
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
+    max-height: calc(100vh - 70px);
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    z-index: 30;
+  }
+
+  .navbar-collapse.open {
+    display: flex;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .nav-links li {
+    border-bottom: 1px solid rgba(242, 236, 226, 0.12);
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 14px 4px;
+    font-size: 1.02rem;
+  }
+
+  /* El subrayado animado no aplica a un menú vertical */
+  .site-navbar a::after {
     display: none;
   }
 
-  /* En pantallas angostas el avatar con el punto verde ya es
-     suficientemente diciente; el nombre se recorta si no cabe. */
-  .navbar-session-text {
-    display: none;
+  .navbar-auth {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .auth-link {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    border: 1px solid rgba(201, 154, 91, 0.5);
+    border-radius: 8px;
+  }
+
+  .reserve-button {
+    display: block;
+    text-align: center;
+    padding: 14px 20px;
+  }
+
+  .navbar-account {
+    width: 100%;
   }
 
   .navbar-session-btn {
-    padding: 3px;
-    border-radius: 50%;
-    background: transparent;
-    border: none;
+    width: 100%;
+    border-radius: 12px;
+    padding: 8px 14px 8px 8px;
+  }
+
+  .navbar-session-text {
+    display: flex;
+  }
+
+  .navbar-session-name {
+    max-width: none;
+  }
+
+  /* Dentro del panel, las opciones de la cuenta se muestran en línea */
+  .navbar-account-menu {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-sizing: border-box;
+    box-shadow: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-navbar {
+    padding: 8px 12px;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+    letter-spacing: 1.5px;
   }
 }
