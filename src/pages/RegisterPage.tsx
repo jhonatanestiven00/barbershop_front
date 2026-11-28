@@ -6,6 +6,7 @@ import SiteNavbar from "../components/SiteNavbar";
 import { register, login } from "../services/authService";
 
 import LoadingButton from "../components/LoadingButton";
+import { PASSWORD_RULE, passwordProblem } from "../utils/passwordPolicy";
 interface RegisterLocationState {
   serviceId?: number;
 }
@@ -36,8 +37,9 @@ const RegisterPage = () => {
     e.preventDefault();
     setError("");
 
-    if (form.password.length < 10) {
-      setError("La contraseña debe tener al menos 10 caracteres.");
+    const problem = passwordProblem(form.password);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -136,8 +138,8 @@ const RegisterPage = () => {
                   name="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="Mínimo 10 caracteres"
-                  minLength={10}
+                  placeholder="Mínimo 8 caracteres"
+                  minLength={8}
                   aria-describedby="reg-password-hint"
                   autoComplete="new-password"
                   required
@@ -152,7 +154,7 @@ const RegisterPage = () => {
                 </button>
               </div>
               <small id="reg-password-hint" className="auth-hint">
-                Mínimo 10 caracteres. Evita claves comunes, solo números o parecidas a tu correo.
+                {PASSWORD_RULE}
               </small>
             </div>
 
