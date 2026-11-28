@@ -9,6 +9,7 @@ import ServicesPage from "../pages/ServicesPage";
 import AuthMenu from "../components/authMenu";
 import AdminPanelPage from "../pages/AdminPanelPage";
 import BarberDashboardPage from "../pages/BarberDashboardPage";
+import RoleGuard from "../components/RoleGuard";
 
 
 const AppRouter = () => {
@@ -30,17 +31,17 @@ const AppRouter = () => {
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/agendar" element={<BookingPage />} />
+        <Route path="/" element={<RoleGuard allow={["visitor", "client"]}><HomePage /></RoleGuard>} />
+        <Route path="/agendar" element={<RoleGuard allow={["visitor", "client"]}><BookingPage /></RoleGuard>} />
         {/* <Route path="/dashboard" element={<DashboardPage />} /> */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/registro" element={<RegisterPage />} />
-        <Route path="/servicios" element={<ServicesPage />} />
-        <Route path="/gestion" element={<AdminPanelPage />} />
+        <Route path="/servicios" element={<RoleGuard allow={["visitor", "client"]}><ServicesPage /></RoleGuard>} />
+        <Route path="/gestion" element={<RoleGuard allow={["visitor", "admin"]}><AdminPanelPage /></RoleGuard>} />
         {/* El antiguo prototipo de /admin se retiró: ahora la administración exige el rol admin. */}
         <Route path="/admin" element={<Navigate to="/gestion" replace />} />
-        <Route path="/panel-barbero" element={<BarberDashboardPage />} />
+        <Route path="/panel-barbero" element={<RoleGuard allow={["visitor", "barber"]}><BarberDashboardPage /></RoleGuard>} />
 
       </Routes>
 

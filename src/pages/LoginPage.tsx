@@ -31,7 +31,7 @@ const LoginPage = () => {
       await login({ identifier, password });
       setSuccess(true);
 
-      // Los barberos tienen su propio panel; los clientes van al flujo
+      // Cada rol llega a lo suyo: el administrador a su módulo, el barbero a su panel; los clientes van al flujo
       // normal (con el servicio que traían, o al catálogo si entraron
       // directo a iniciar sesión).
       let destination = "/servicios";
@@ -39,7 +39,9 @@ const LoginPage = () => {
 
       try {
         const profile = await getProfile();
-        if (profile.role === "barber") {
+        if (profile.role === "admin" || profile.role === "superuser") {
+          destination = "/gestion";
+        } else if (profile.role === "barber") {
           destination = "/panel-barbero";
         } else if (state?.serviceId) {
           destination = "/agendar";

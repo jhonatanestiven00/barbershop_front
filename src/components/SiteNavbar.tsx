@@ -106,7 +106,7 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
 
   return (
     <nav className={`site-navbar site-navbar--${variant}`} ref={navRef} aria-label="Principal">
-      <Link to="/" className="brand">
+      <Link to={isAdmin ? "/gestion" : isBarber ? "/panel-barbero" : "/"} className="brand">
         <span className="brand-name">BARBER SHOP</span>
         <span className="brand-est">EST. 2026</span>
       </Link>
@@ -132,11 +132,13 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
         }}
       >
       <ul className="nav-links">
-        <li>
-          <Link to="/" className={location.pathname === "/" ? "active" : ""}>
-            Inicio
-          </Link>
-        </li>
+        {!isAdmin && !isBarber && (
+          <li>
+            <Link to="/" className={location.pathname === "/" ? "active" : ""}>
+              Inicio
+            </Link>
+          </li>
+        )}
         {isAdmin ? (
           <li>
             <Link to="/gestion" className={location.pathname === "/gestion" ? "active" : ""}>
