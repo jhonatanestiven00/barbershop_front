@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Clock, Scissors } from "lucide-react";
 import "../styles/ServicesPage.css";
@@ -19,6 +19,19 @@ const ServicesPage = () => {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
   const [query, setQuery] = useState("");
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const pillsRef = useRef<HTMLDivElement>(null);
+
+  // En pantallas angostas la fila de categorías se desplaza en horizontal: la categoría
+  // elegida se centra para que no quede oculta fuera de la vista.
+  useEffect(() => {
+    const active = pillsRef.current?.querySelector<HTMLElement>(".category-pill.active");
+    const container = pillsRef.current;
+    if (!active || !container || container.scrollWidth <= container.clientWidth) return;
+    container.scrollTo({
+      left: active.offsetLeft - (container.clientWidth - active.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [activeCategory]);
 
   const toggleExpanded = (id: number) => {
     setExpandedIds((prev) => {
@@ -165,7 +178,7 @@ const ServicesPage = () => {
           />
         </div>
 
-        <div className="category-pills">
+        <div className="category-pills" ref={pillsRef} role="group" aria-label="Categorías de servicios">
           {categories.map((category) => (
             <button
               key={category}

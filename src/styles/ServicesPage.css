@@ -279,9 +279,52 @@
 }
 
 /* RESPONSIVE */
+/* Hasta 900 px: la búsqueda ocupa todo el ancho y las categorías pasan a UNA sola fila
+   desplazable en horizontal (en vez de apilarse en varias filas dentro de la barra fija). */
+@media (max-width: 900px) {
+  .services-filterbar {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0.55rem;
+    padding: 0.6rem 1rem;
+    top: 64px; /* altura de la barra superior en pantallas angostas */
+  }
+
+  .search-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .category-pills {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -1rem;
+    padding: 2px 1rem 4px;
+    /* difuminado en los bordes: indica que hay más categorías al desplazar */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+  }
+
+  .category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-pill {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 640px) {
   .services-filterbar {
-    padding: 1rem;
+    padding: 0.6rem 1rem;
   }
 
   .search-box {
