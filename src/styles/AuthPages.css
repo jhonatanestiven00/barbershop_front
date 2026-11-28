@@ -210,3 +210,10 @@
     padding: 2.25rem 1.5rem;
   }
 }
+
+.auth-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #6b5f4f;
+}

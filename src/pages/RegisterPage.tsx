@@ -36,8 +36,8 @@ const RegisterPage = () => {
     e.preventDefault();
     setError("");
 
-    if (form.password.length < 4) {
-      setError("La contraseña debe tener al menos 4 caracteres.");
+    if (form.password.length < 10) {
+      setError("La contraseña debe tener al menos 10 caracteres.");
       return;
     }
 
@@ -72,7 +72,7 @@ const RegisterPage = () => {
       setLoading(false);
       const data = err.response?.data;
       const firstError = data && Object.values(data)[0];
-      const message = Array.isArray(firstError) ? firstError[0] : firstError;
+      const message = Array.isArray(firstError) ? firstError.join(" ") : firstError;
       setError(message || "Error al registrarte. Intenta con otro correo o teléfono.");
     }
   };
@@ -136,8 +136,10 @@ const RegisterPage = () => {
                   name="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="Mínimo 4 caracteres"
-                  minLength={4}
+                  placeholder="Mínimo 10 caracteres"
+                  minLength={10}
+                  aria-describedby="reg-password-hint"
+                  autoComplete="new-password"
                   required
                 />
                 <button
@@ -149,6 +151,9 @@ const RegisterPage = () => {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              <small id="reg-password-hint" className="auth-hint">
+                Mínimo 10 caracteres. Evita claves comunes, solo números o parecidas a tu correo.
+              </small>
             </div>
 
             <div className="input-group">

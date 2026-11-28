@@ -89,8 +89,8 @@ const AdminPeople = ({ role, notify }: Props) => {
     const isNew = editing === "new";
     if (!form.first_name.trim()) return setFormError("Escribe el nombre.");
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setFormError("Escribe un correo válido.");
-    if (isNew && (form.password ?? "").length < 8) return setFormError("La contraseña inicial debe tener al menos 8 caracteres.");
-    if (!isNew && form.password && form.password.length < 8) return setFormError("La nueva contraseña debe tener al menos 8 caracteres.");
+    if (isNew && (form.password ?? "").length < 10) return setFormError("La contraseña inicial debe tener al menos 10 caracteres.");
+    if (!isNew && form.password && form.password.length < 10) return setFormError("La nueva contraseña debe tener al menos 10 caracteres.");
     setSaving(true);
     setFormError("");
     try {
@@ -232,7 +232,7 @@ const AdminPeople = ({ role, notify }: Props) => {
             )}
             <Field
               label={editing === "new" ? "Contraseña inicial" : "Nueva contraseña (opcional)"}
-              hint={editing === "new" ? "Mínimo 8 caracteres. Compártela con la persona; podrá cambiarla desde su perfil." : "Déjala vacía para no cambiarla."}
+              hint={editing === "new" ? "Mínimo 10 caracteres; no una clave común, solo números ni parecida al correo. Compártela con la persona." : "Déjala vacía para no cambiarla."}
             >
               <input type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </Field>
