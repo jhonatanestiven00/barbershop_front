@@ -16,6 +16,7 @@ import {
 } from "../services/scheduleService";
 import "../styles/BarberDashboard.css";
 
+import LoadingButton from "../components/LoadingButton";
 const agendaStatusClass = (status: string) => {
   if (status === "completed") return "completed";
   if (status === "cancelled_client" || status === "cancelled_barber") return "cancelled";
@@ -50,6 +51,7 @@ export default function BarberDashboardPage() {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState<AppointmentStatus | null>(null);
   const [appointmentsView, setAppointmentsView] = useState<"list" | "agenda">("list");
 
   const [scheduleForm, setScheduleForm] = useState<DayForm[]>(
@@ -127,6 +129,7 @@ export default function BarberDashboardPage() {
 
   const handleStatusChange = async (id: number, status: AppointmentStatus) => {
     setUpdatingId(id);
+    setUpdatingStatus(status);
     try {
       await updateAppointmentStatus(id, status);
       await loadAppointments();
@@ -135,6 +138,7 @@ export default function BarberDashboardPage() {
       showMessage("No pudimos actualizar la cita. Intenta de nuevo.", "error");
     } finally {
       setUpdatingId(null);
+      setUpdatingStatus(null);
     }
   };
 
@@ -286,33 +290,39 @@ export default function BarberDashboardPage() {
 
                       {a.status === "scheduled" && (
                         <div className="barber-appt-actions">
-                          <button
+                          <LoadingButton
                             type="button"
                             className="btn primary small"
+                            loading={updatingId === a.id && updatingStatus === "completed"}
+                            loadingText="Completando…"
                             disabled={updatingId === a.id}
                             aria-label={`Completar la cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "completed")}
                           >
                             Completar
-                          </button>
-                          <button
+                          </LoadingButton>
+                          <LoadingButton
                             type="button"
                             className="btn ghost small"
+                            loading={updatingId === a.id && updatingStatus === "cancelled_client"}
+                            loadingText="Registrando…"
                             disabled={updatingId === a.id}
                             aria-label={`Canceló el cliente: cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "cancelled_client")}
                           >
                             Canceló el cliente
-                          </button>
-                          <button
+                          </LoadingButton>
+                          <LoadingButton
                             type="button"
                             className="btn ghost small"
+                            loading={updatingId === a.id && updatingStatus === "cancelled_barber"}
+                            loadingText="Cancelando…"
                             disabled={updatingId === a.id}
                             aria-label={`Cancelar la cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "cancelled_barber")}
                           >
                             Cancelar
-                          </button>
+                          </LoadingButton>
                         </div>
                       )}
                     </div>
@@ -387,14 +397,15 @@ export default function BarberDashboardPage() {
                       </div>
                     )}
 
-                    <button
+                    <LoadingButton
                       type="button"
                       className="btn ghost small"
-                      disabled={savingDay === index}
+                      loading={savingDay === index}
+                      loadingText="Guardando…"
                       onClick={() => saveDay(index)}
                     >
-                      {savingDay === index ? "Guardando…" : "Guardar"}
-                    </button>
+                      Guardar
+                    </LoadingButton>
 
                     {dayErrors[index] && (
                       <span className="barber-schedule-error">{dayErrors[index]}</span>

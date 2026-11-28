@@ -189,3 +189,9 @@
   .adm-stats { grid-template-columns: repeat(2, 1fr); }
   .adm-stats li.hl { grid-column: 1 / -1; }
 }
+
+/* actualización en curso: se atenúa lo que se está recargando */
+.adm-refreshing { opacity: 0.6; transition: opacity 0.2s; pointer-events: none; }
+.adm-dots::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: adm-dots 1.2s steps(4, end) infinite; }
+@keyframes adm-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) { .adm-dots::after { animation: none; content: "…"; } }

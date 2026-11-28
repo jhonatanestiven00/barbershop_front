@@ -37,6 +37,7 @@ import SiteNavbar from "../components/SiteNavbar";
 import AvailabilityCalendar from "../components/AvailabilityCalendar";
 import HelpPanel from "../components/HelpPanel";
 
+import LoadingButton from "../components/LoadingButton";
 interface BookingLocationState {
   serviceId?: number;
 }
@@ -141,6 +142,7 @@ export default function BookingPage() {
   // ================== CANCELAR MI CITA ==================
   const [confirmingCancelId, setConfirmingCancelId] = useState<number | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [listFeedback, setListFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // ================== REPROGRAMAR MI CITA (HU-04) ==================
@@ -353,6 +355,8 @@ export default function BookingPage() {
       return;
     }
 
+    if (submitting) return; // evita el doble envío si se pulsa dos veces
+    setSubmitting(true);
     try {
       const start = `${form.date}T${form.time}:00`;
       const [hour, minute] = form.time.split(":").map(Number);
@@ -406,6 +410,8 @@ export default function BookingPage() {
           : prev,
       );
       showMessage("Ese horario ya no está disponible. Elige otro.", "error");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -730,14 +736,17 @@ export default function BookingPage() {
                           }
                         }}
                       />
-                      <button
+                      <LoadingButton
                         className="btn primary"
                         type="button"
                         onClick={handleCustomSubmit}
-                        disabled={aiLoading}
+                        loading={aiLoading}
+                        loadingText="Buscando horarios…"
+                        slowText="La IA está tardando; sigue buscando…"
+                        slowAfter={6}
                       >
                         <Sparkles size={15} /> Sugerir con IA
-                      </button>
+                      </LoadingButton>
                     </div>
                   </div>
 
@@ -934,9 +943,12 @@ export default function BookingPage() {
             )}
 
             <div className="actions">
-              <button
+              <LoadingButton
                 className="btn primary"
                 type="submit"
+                loading={submitting}
+                loadingText={reschedulingBooking ? "Reprogramando tu cita…" : "Confirmando tu cita…"}
+                slowText="Sigue en proceso: estamos confirmando tu horario…"
                 disabled={!isFormComplete}
                 title={
                   !isFormComplete
@@ -945,7 +957,7 @@ export default function BookingPage() {
                 }
               >
                 {reschedulingBooking ? "Confirmar nuevo horario" : "Confirmar cita"}
-              </button>
+              </LoadingButton>
 
               <button
                 type="button"
@@ -1029,14 +1041,15 @@ export default function BookingPage() {
                 {confirmingCancelId === b.id && (
                   <div className="booking-item-actions booking-cancel-confirm" role="group" aria-label="Confirmar cancelación">
                     <span>¿Seguro que quieres cancelarla?</span>
-                    <button
+                    <LoadingButton
                       type="button"
                       className="btn danger small"
-                      disabled={cancellingId === b.id}
+                      loading={cancellingId === b.id}
+                      loadingText="Cancelando…"
                       onClick={() => handleCancelAppointment(b.id)}
                     >
-                      {cancellingId === b.id ? "Cancelando…" : "Sí, cancelar"}
-                    </button>
+                      Sí, cancelar
+                    </LoadingButton>
                     <button
                       type="button"
                       className="btn ghost small"

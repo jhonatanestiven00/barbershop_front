@@ -136,14 +136,17 @@ const Donut = ({ parts, total }: { parts: { label: string; value: number; color:
 const AdminSummary = ({ notify }: Props) => {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Dashboard | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
+    setRefreshing(true);
     getDashboard(days)
       .then(setData)
-      .catch((e) => notify(errorMessage(e, "No pudimos cargar el resumen."), "error"));
+      .catch((e) => notify(errorMessage(e, "No pudimos cargar el resumen."), "error"))
+      .finally(() => setRefreshing(false));
   }, [days, notify]);
 
-  if (!data) return <p className="adm-empty">Cargando…</p>;
+  if (!data) return <p className="adm-empty" role="status"><span className="adm-dots">Cargando el resumen</span></p>;
 
   const { today, totals, month } = data;
   const maxTop = Math.max(1, ...month.top_services.map((s) => s.total));
@@ -156,7 +159,7 @@ const AdminSummary = ({ notify }: Props) => {
   const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <section aria-labelledby="adm-summary-title">
+    <section aria-labelledby="adm-summary-title" aria-busy={refreshing} className={refreshing ? "adm-refreshing" : undefined}>
       <div className="adm-section-head">
         <div>
           <h2 id="adm-summary-title">Resumen</h2>

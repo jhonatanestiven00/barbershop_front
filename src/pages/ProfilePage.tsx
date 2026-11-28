@@ -5,6 +5,7 @@ import SiteNavbar from "../components/SiteNavbar";
 import { getProfile, updateProfile, type Profile } from "../services/userService";
 import { getPreferences, type ClientPreferences } from "../services/appointmentService";
 
+import LoadingButton from "../components/LoadingButton";
 const ProfilePage = () => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,9 +147,9 @@ const ProfilePage = () => {
                       disabled={savingPhoto}
                     />
                     <div className="photo-form-actions">
-                      <button type="submit" className="photo-link-btn" disabled={savingPhoto}>
-                        {savingPhoto ? "Guardando…" : "Guardar"}
-                      </button>
+                      <LoadingButton type="submit" className="photo-link-btn" loading={savingPhoto} loadingText="Guardando…">
+                        Guardar
+                      </LoadingButton>
                       <button
                         type="button"
                         className="photo-link-btn cancel"
@@ -219,9 +220,9 @@ const ProfilePage = () => {
 
                 {isEditing ? (
                   <div className="profile-actions">
-                    <button type="submit" className="edit-profile-btn" disabled={saving}>
-                      {saving ? "Guardando…" : "Guardar cambios"}
-                    </button>
+                    <LoadingButton type="submit" className="edit-profile-btn" loading={saving} loadingText="Guardando…">
+                      Guardar cambios
+                    </LoadingButton>
                     <button
                       type="button"
                       className="cancel-btn"

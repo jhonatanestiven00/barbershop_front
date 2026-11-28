@@ -14,6 +14,7 @@ import {
 } from "../../services/adminService";
 import { ConfirmModal, Field, Modal, StatusBadge, money } from "./AdminUI";
 
+import LoadingButton from "../LoadingButton";
 interface Props {
   notify: (text: string, type?: "success" | "error") => void;
 }
@@ -49,6 +50,7 @@ const AdminServices = ({ notify }: Props) => {
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState<AdminService | null>(null);
   const [busy, setBusy] = useState(false);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [catOpen, setCatOpen] = useState(false);
 
   const load = useCallback(async () => {
@@ -124,12 +126,15 @@ const AdminServices = ({ notify }: Props) => {
   };
 
   const flip = async (s: AdminService) => {
+    setTogglingId(s.id);
     try {
       await toggleService(s.id, !s.is_active);
       notify(s.is_active ? `«${s.name}» ya no se muestra a los clientes.` : `«${s.name}» vuelve a estar disponible.`);
       load();
     } catch (e) {
       notify(errorMessage(e), "error");
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -211,9 +216,15 @@ const AdminServices = ({ notify }: Props) => {
                 <button type="button" className="adm-btn small ghost" onClick={() => openEdit(s)}>
                   <Pencil size={14} aria-hidden="true" /> Editar
                 </button>
-                <button type="button" className="adm-btn small ghost" onClick={() => flip(s)}>
+                <LoadingButton
+                  type="button"
+                  className="adm-btn small ghost"
+                  onClick={() => flip(s)}
+                  loading={togglingId === s.id}
+                  loadingText={s.is_active ? "Desactivando…" : "Activando…"}
+                >
                   <Power size={14} aria-hidden="true" /> {s.is_active ? "Desactivar" : "Activar"}
-                </button>
+                </LoadingButton>
                 <button
                   type="button"
                   className="adm-icon-btn danger"
@@ -237,9 +248,9 @@ const AdminServices = ({ notify }: Props) => {
               <button type="button" className="adm-btn ghost" onClick={() => setEditing(null)}>
                 Cancelar
               </button>
-              <button type="submit" form="adm-service-form" className="adm-btn primary" disabled={saving}>
-                {saving ? "Guardando…" : "Guardar"}
-              </button>
+              <LoadingButton type="submit" form="adm-service-form" className="adm-btn primary" loading={saving} loadingText="Guardando…">
+                Guardar
+              </LoadingButton>
             </>
           }
         >
@@ -371,9 +382,9 @@ const CategoriesModal = ({
         <Field label={editId ? "Renombrar categoría" : "Nueva categoría"}>
           <input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <button type="submit" className="adm-btn primary" disabled={busy}>
+        <LoadingButton type="submit" className="adm-btn primary" loading={busy} loadingText="Guardando…">
           {editId ? "Guardar" : "Agregar"}
-        </button>
+        </LoadingButton>
         {editId && (
           <button type="button" className="adm-btn ghost" onClick={() => { setEditId(null); setName(""); }}>
             Cancelar

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
+import LoadingButton from "../LoadingButton";
 // ---------------------------------------------------------------- diálogo accesible
 interface ModalProps {
   title: string;
@@ -95,9 +96,15 @@ export const ConfirmModal = ({ title, message, confirmLabel, danger, busy, onCon
         <button type="button" className="adm-btn ghost" onClick={onCancel} disabled={busy}>
           Volver
         </button>
-        <button type="button" className={`adm-btn ${danger ? "danger" : "primary"}`} onClick={onConfirm} disabled={busy}>
-          {busy ? "Procesando…" : confirmLabel}
-        </button>
+        <LoadingButton
+          type="button"
+          className={`adm-btn ${danger ? "danger" : "primary"}`}
+          onClick={onConfirm}
+          loading={busy}
+          loadingText="Procesando…"
+        >
+          {confirmLabel}
+        </LoadingButton>
       </>
     }
   >

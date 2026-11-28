@@ -15,6 +15,7 @@ import {
 } from "../../services/adminService";
 import { Avatar, ConfirmModal, DAY_NAMES, Field, Modal, StatusBadge } from "./AdminUI";
 
+import LoadingButton from "../LoadingButton";
 interface Props {
   role: "barber" | "client";
   notify: (text: string, type?: "success" | "error") => void;
@@ -202,9 +203,9 @@ const AdminPeople = ({ role, notify }: Props) => {
               <button type="button" className="adm-btn ghost" onClick={() => setEditing(null)}>
                 Cancelar
               </button>
-              <button type="submit" form="adm-user-form" className="adm-btn primary" disabled={saving}>
-                {saving ? "Guardando…" : "Guardar"}
-              </button>
+              <LoadingButton type="submit" form="adm-user-form" className="adm-btn primary" loading={saving} loadingText="Guardando…">
+                Guardar
+              </LoadingButton>
             </>
           }
         >
@@ -330,9 +331,9 @@ const ScheduleModal = ({ barber, onClose, notify }: { barber: ManagedUser; onClo
           <button type="button" className="adm-btn ghost" onClick={onClose}>
             Cancelar
           </button>
-          <button type="button" className="adm-btn primary" onClick={save} disabled={saving || loading}>
-            {saving ? "Guardando…" : "Guardar horario"}
-          </button>
+          <LoadingButton type="button" className="adm-btn primary" onClick={save} loading={saving} disabled={loading} loadingText="Guardando horario…">
+            Guardar horario
+          </LoadingButton>
         </>
       }
     >

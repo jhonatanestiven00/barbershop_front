@@ -1,11 +1,12 @@
 import "../styles/AuthPages.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
 import SiteNavbar from "../components/SiteNavbar";
 import { login } from "../services/authService";
 import { getProfile } from "../services/userService";
 
+import LoadingButton from "../components/LoadingButton";
 interface LoginLocationState {
   serviceId?: number;
 }
@@ -135,16 +136,15 @@ const LoginPage = () => {
               </div>
             )}
 
-            <button type="submit" className="auth-btn" disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 size={18} className="auth-spinner" />
-                  {success ? "Redirigiendo…" : "Entrando…"}
-                </>
-              ) : (
-                "Entrar"
-              )}
-            </button>
+            <LoadingButton
+              type="submit"
+              className="auth-btn"
+              loading={loading}
+              loadingText={success ? "Redirigiendo…" : "Entrando…"}
+              slowText="Sigue en proceso, el servidor está tardando en responder…"
+            >
+              Entrar
+            </LoadingButton>
           </form>
 
           <p className="auth-footer">
