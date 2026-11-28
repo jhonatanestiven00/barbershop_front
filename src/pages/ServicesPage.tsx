@@ -158,6 +158,7 @@ const ServicesPage = () => {
           <Search size={18} />
           <input
             type="text"
+            aria-label="Buscar servicio"
             placeholder="¿Qué servicio buscas?"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -169,6 +170,7 @@ const ServicesPage = () => {
             <button
               key={category}
               type="button"
+              aria-pressed={activeCategory === category}
               className={`category-pill ${
                 activeCategory === category ? "active" : ""
               }`}
@@ -180,7 +182,7 @@ const ServicesPage = () => {
         </div>
       </div>
 
-      <div className="services-content">
+      <main className="services-content">
         {loading && <p className="empty-state">Cargando servicios…</p>}
 
         {!loading && loadError && (
@@ -210,7 +212,7 @@ const ServicesPage = () => {
         {!loading && !loadError && !groupedByCategory && filteredServices.length > 0 && (
           <div className="services-grid">{filteredServices.map(renderCard)}</div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

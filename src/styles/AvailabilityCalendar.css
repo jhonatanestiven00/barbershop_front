@@ -53,7 +53,7 @@
   text-align: center;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #8a7e6c;
+  color: #6f6454;
   text-transform: uppercase;
 }
 
@@ -106,7 +106,7 @@
 
 .cal-cell.closed {
   background: #efece6;
-  color: #a39a8a;
+  color: #6f6454;
   cursor: not-allowed;
 }
 

@@ -88,7 +88,13 @@ export default function BarberDashboardPage() {
     setAppointmentsLoading(true);
     try {
       const data = await getAppointments();
-      setAppointments(data);
+      // Primero las próximas citas agendadas (la más cercana arriba); después el resto, de la más reciente a la más antigua.
+      const startOf = (a: any) => new Date(a.start_datetime).getTime();
+      const now = Date.now();
+      const isUpcoming = (a: any) => a.status === "scheduled" && startOf(a) >= now;
+      const upcoming = data.filter(isUpcoming).sort((x: any, y: any) => startOf(x) - startOf(y));
+      const rest = data.filter((a: any) => !isUpcoming(a)).sort((x: any, y: any) => startOf(y) - startOf(x));
+      setAppointments([...upcoming, ...rest]);
     } catch (error) {
       console.error("Error cargando citas:", error);
     } finally {
@@ -284,6 +290,7 @@ export default function BarberDashboardPage() {
                             type="button"
                             className="btn primary small"
                             disabled={updatingId === a.id}
+                            aria-label={`Completar la cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "completed")}
                           >
                             Completar
@@ -292,6 +299,7 @@ export default function BarberDashboardPage() {
                             type="button"
                             className="btn ghost small"
                             disabled={updatingId === a.id}
+                            aria-label={`Canceló el cliente: cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "cancelled_client")}
                           >
                             Canceló el cliente
@@ -300,6 +308,7 @@ export default function BarberDashboardPage() {
                             type="button"
                             className="btn ghost small"
                             disabled={updatingId === a.id}
+                            aria-label={`Cancelar la cita de ${a.client_name}`}
                             onClick={() => handleStatusChange(a.id, "cancelled_barber")}
                           >
                             Cancelar
@@ -360,6 +369,7 @@ export default function BarberDashboardPage() {
                       <div className="barber-schedule-times">
                         <input
                           type="time"
+                          aria-label={`Hora de inicio del ${name.toLowerCase()}`}
                           value={entry.start}
                           onChange={(e) =>
                             updateDayField(index, { start: e.target.value })
@@ -368,6 +378,7 @@ export default function BarberDashboardPage() {
                         <span>a</span>
                         <input
                           type="time"
+                          aria-label={`Hora de cierre del ${name.toLowerCase()}`}
                           value={entry.end}
                           onChange={(e) =>
                             updateDayField(index, { end: e.target.value })

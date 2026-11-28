@@ -161,3 +161,31 @@ export const getPreferences = async (): Promise<ClientPreferences> => {
     throw error;
   }
 };
+// ======================================================
+// 🔥 CANCELAR MI CITA (cliente)
+// El backend solo deja cancelar citas propias, agendadas y con al
+// menos 1 hora de anticipación (campo `can_cancel` de cada cita).
+// ======================================================
+export const rescheduleAppointment = async (id: number, startDatetime: string) => {
+  // Reprogramar: misma cita, mismo barbero y servicio, nueva fecha y hora.
+  // El backend aplica las mismas reglas que al agendar (HU-04).
+  try {
+    const response = await apiClient.post(`/appointments/${id}/reschedule/`, {
+      start_datetime: startDatetime,
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error("Error reprogramando la cita:", error?.response?.data || error);
+    throw error;
+  }
+};
+
+export const cancelAppointment = async (id: number) => {
+  try {
+    const response = await apiClient.post(`/appointments/${id}/cancel/`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Error cancelando la cita:", error?.response?.data || error);
+    throw error;
+  }
+};

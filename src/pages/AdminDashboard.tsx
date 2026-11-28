@@ -8,7 +8,13 @@ import useUsuarios from "../hooks/useUsuarios";
 import BackHomeButton from "../components/BackHomeButton";
 
 const AdminDashboard = () => {
-  const { barberos = [], addBarber, deleteBarber } = useBarberos();
+  const { barberos = [] } = useBarberos();
+  // Esta pantalla es un prototipo previo que guarda datos en el navegador.
+  // La gestión real de barberos y servicios se hace desde el panel de
+  // administración de Django; estas acciones se dejan sin efecto para que
+  // el proyecto compile (useBarberos solo expone la lista).
+  const addBarber = (_barber: unknown) => {};
+  const deleteBarber = (_id: unknown) => {};
   const { usuarios = [], deleteUsuario } = useUsuarios();
 
   const [activeMenu, setActiveMenu] = useState("usuarios");

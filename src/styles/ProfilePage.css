@@ -32,7 +32,7 @@
 }
 
 .empty-state {
-  color: #8a7e6c;
+  color: #6f6454;
   font-style: italic;
 }
 
@@ -106,7 +106,7 @@
 .photo-link-btn {
   background: none;
   border: none;
-  color: #c99a5b;
+  color: #85601a;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -148,7 +148,8 @@
 }
 
 .photo-form input:focus {
-  outline: none;
+  outline: 2px solid #85601a;
+  outline-offset: 1px;
   border-color: #c99a5b;
   background: #fff;
 }
@@ -194,7 +195,8 @@
 }
 
 .profile-field input:not(:read-only):focus {
-  outline: none;
+  outline: 2px solid #85601a;
+  outline-offset: 1px;
   border-color: #c99a5b;
   background: #fff;
 }
@@ -289,7 +291,7 @@
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-  color: #a3874f;
+  color: #85601a;
 }
 
 .preferences-title svg {
@@ -297,7 +299,7 @@
 }
 
 .preferences-subtitle {
-  color: #8a7e6c;
+  color: #6f6454;
   font-size: 0.78rem;
   margin: 6px 0 1.1rem;
 }

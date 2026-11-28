@@ -113,7 +113,8 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
               type="button"
               className="navbar-session-btn"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label="Tu cuenta"
+              // WCAG 2.5.3: si se ven las iniciales, el nombre accesible las incluye.
+              aria-label={profile?.image_url ? "Tu cuenta" : `${getInitials(profile)}, tu cuenta`}
               aria-expanded={menuOpen}
             >
               <span className="navbar-avatar-btn">
@@ -156,8 +157,11 @@ const SiteNavbar = ({ variant = "solid", showReserve = true }: SiteNavbarProps) 
         )}
 
         {showReserve && !isBarber && (
-          <Link to="/servicios" className="reserve-button">
-            Reserva ahora
+          <Link
+            to={isAuthenticated ? "/servicios" : "/registro"}
+            className="reserve-button"
+          >
+            {isAuthenticated ? "Reserva ahora" : "Crear cuenta"}
           </Link>
         )}
       </div>

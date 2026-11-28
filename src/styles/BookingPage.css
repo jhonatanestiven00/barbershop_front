@@ -107,7 +107,7 @@
 }
 
 .confirmation-details li small {
-  color: #8a7e6c;
+  color: #6f6454;
   font-size: 0.76rem;
 }
 
@@ -117,7 +117,7 @@
 
 /* ======== HORARIOS SUGERIDOS (paso 3) ======== */
 .ai-hint {
-  color: #8a7e6c;
+  color: #6f6454;
   font-size: 0.9rem;
   font-style: italic;
   margin: 0;
@@ -165,7 +165,7 @@
   align-self: flex-start;
   background: none;
   border: none;
-  color: #c99a5b;
+  color: #85601a;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -182,7 +182,43 @@
 
 .ai-custom-form {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: #fbf6ec;
+  border: 1.5px solid #e6d3ae;
+  border-radius: 12px;
+}
+
+.ai-ask-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #241505;
+}
+
+.ai-ask-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6f6454;
+}
+
+.ai-ask-row {
+  display: flex;
   gap: 10px;
+}
+
+.ai-quick-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-quick-label {
+  font-size: 0.85rem;
+  color: #6f6454;
 }
 
 .ai-custom-form input {
@@ -197,7 +233,8 @@
 }
 
 .ai-custom-form input:focus {
-  outline: none;
+  outline: 2px solid #85601a;
+  outline-offset: 1px;
   border-color: #c99a5b;
   background: #fff;
 }
@@ -235,6 +272,27 @@
   border: 1px solid #eee3d0;
   border-radius: 12px;
   padding: 1rem 1.1rem;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  background: #f9f2e4;
+  border: 1px solid #eee3d0;
+  color: #85601a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.ai-criterion {
+  color: #6f6454;
+  font-size: 0.8rem;
+  margin: 6px 0 0;
 }
 
 .ai-message {
@@ -317,7 +375,7 @@
 }
 
 @media (max-width: 640px) {
-  .ai-custom-form {
+  .ai-ask-row {
     flex-direction: column;
   }
 
@@ -397,7 +455,8 @@
 .label input:focus,
 .label select:focus,
 .label textarea:focus {
-  outline: none;
+  outline: 2px solid #85601a;
+  outline-offset: 1px;
   border-color: #c99a5b;
   background: #fff;
 }
@@ -533,7 +592,7 @@
   top: 96px;
 }
 
-.booking-list h3 {
+.booking-list h2 {
   font-family: "Playfair Display", serif;
   color: #241505;
   margin: 0 0 4px;
@@ -545,7 +604,7 @@
 }
 
 .empty-state {
-  color: #8a7e6c;
+  color: #6f6454;
   font-style: italic;
   font-size: 0.9rem;
 }
@@ -568,6 +627,7 @@
 }
 
 .booking-item {
+  flex-wrap: wrap;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -645,7 +705,7 @@
   box-shadow: 0 4px 14px rgba(201, 154, 91, 0.25);
 }
 
-.barber-card h4 {
+.barber-card h3 {
   margin: 0.4rem 0 0.15rem;
   font-size: 0.95rem;
   color: #241505;
@@ -710,7 +770,7 @@
   display: block;
 }
 
-.service-pick-card h4 {
+.service-pick-card h3 {
   margin: 0.6rem 0.7rem 0.15rem;
   font-size: 0.92rem;
   color: #241505;
@@ -746,7 +806,7 @@
   min-width: 0;
 }
 
-.service-chosen-info h4 {
+.service-chosen-info h3 {
   margin: 0 0 4px;
   font-size: 1rem;
   color: #241505;
@@ -789,4 +849,59 @@
   .row {
     flex-direction: column;
   }
+}
+
+/* ======== CANCELAR MI CITA ======== */
+.booking-item-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed #eee3d0;
+}
+
+.booking-cancel-confirm span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #241505;
+  margin-right: auto;
+}
+
+.btn.danger {
+  background: #9b2b2b;
+  color: #fff;
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: #832323;
+}
+
+.booking-item-note {
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: #6f6454;
+}
+
+.booking-list-feedback {
+  margin-bottom: 12px;
+}
+
+/* Aviso de reprogramación de cita (HU-04) */
+.reschedule-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+/* Los pasos del formulario son títulos de nivel 2 (orden de encabezados, WCAG 1.3.1) */
+h2.step-label {
+  display: block;
+  margin: 0;
+  line-height: 1.3;
 }

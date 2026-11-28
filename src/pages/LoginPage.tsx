@@ -60,7 +60,15 @@ const LoginPage = () => {
       }, 700);
     } catch (err: any) {
       setLoading(false);
-      setError("Correo/teléfono o contraseña incorrectos. Verifica tus datos e intenta de nuevo.");
+      // Sin respuesta del servidor (caído, CORS, red): no es un problema
+      // de credenciales, y decirlo así confunde al usuario.
+      if (!err?.response) {
+        setError("No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.");
+      } else if (err.response.status === 400 || err.response.status === 401) {
+        setError("Correo/teléfono o contraseña incorrectos. Verifica tus datos e intenta de nuevo.");
+      } else {
+        setError("Ocurrió un error inesperado. Intenta de nuevo en un momento.");
+      }
     }
   };
 
@@ -68,7 +76,7 @@ const LoginPage = () => {
     <div className="auth-page">
       <SiteNavbar variant="solid" showReserve={false} />
 
-      <div className="auth-content">
+      <main className="auth-content">
         <div className="auth-card">
           <h1 className="auth-title">Bienvenido</h1>
           <div className="auth-divider" />
@@ -76,8 +84,10 @@ const LoginPage = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="input-group">
-              <label>Correo o teléfono</label>
+              <label htmlFor="login-identifier">Correo o teléfono</label>
               <input
+                id="login-identifier"
+                autoComplete="username"
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
@@ -87,9 +97,11 @@ const LoginPage = () => {
             </div>
 
             <div className="input-group">
-              <label>Contraseña</label>
+              <label htmlFor="login-password">Contraseña</label>
               <div className="password-field">
                 <input
+                  id="login-password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -101,7 +113,6 @@ const LoginPage = () => {
                   className="password-toggle"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -109,14 +120,14 @@ const LoginPage = () => {
             </div>
 
             {error && (
-              <div className="auth-alert error">
+              <div className="auth-alert error" role="alert">
                 <XCircle size={18} />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="auth-alert success">
+              <div className="auth-alert success" role="status">
                 <CheckCircle2 size={18} />
                 <span>Inicio de sesión exitoso. Te estamos redirigiendo…</span>
               </div>
@@ -141,7 +152,7 @@ const LoginPage = () => {
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

@@ -9,6 +9,7 @@ export interface SuggestSlotsResponse {
   available: boolean;
   message: string;
   tips: string;
+  personalized?: boolean;
 }
 
 /**

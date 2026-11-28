@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { User } from "lucide-react";
-import "../styles/AuthMenu.css";
+import "../styles/authMenu.css";
 
 const AuthMenu = () => {
   const [open, setOpen] = useState(false);
@@ -11,6 +11,8 @@ const AuthMenu = () => {
       <button
         className={`auth-menu-button ${open ? "open" : ""}`}
         onClick={() => setOpen(!open)}
+        aria-label="Menú de cuenta"
+        aria-expanded={open}
       >
         <User size={22} />
       </button>

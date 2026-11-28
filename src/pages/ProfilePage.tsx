@@ -113,7 +113,7 @@ const ProfilePage = () => {
         <p>Cuida tu estilo, mejora tu experiencia.</p>
       </div>
 
-      <div className="profile-content">
+      <main className="profile-content">
         {loading && <p className="empty-state">Cargando tu perfil…</p>}
 
         {!loading && loadError && (
@@ -171,11 +171,12 @@ const ProfilePage = () => {
               </div>
 
               <form className="profile-right" onSubmit={handleSave}>
-                {message && <div className={`alert ${messageType}`}>{message}</div>}
+                {message && <div className={`alert ${messageType}`} role={messageType === "error" ? "alert" : "status"}>{message}</div>}
 
                 <div className="profile-field">
-                  <label>Nombre</label>
+                  <label htmlFor="profile-first_name">Nombre</label>
                   <input
+                    id="profile-first_name"
                     type="text"
                     name="first_name"
                     value={isEditing ? form.first_name : profile.first_name || "—"}
@@ -186,8 +187,9 @@ const ProfilePage = () => {
                 </div>
 
                 <div className="profile-field">
-                  <label>Apellido</label>
+                  <label htmlFor="profile-last_name">Apellido</label>
                   <input
+                    id="profile-last_name"
                     type="text"
                     name="last_name"
                     value={isEditing ? form.last_name : profile.last_name || "—"}
@@ -198,13 +200,14 @@ const ProfilePage = () => {
                 </div>
 
                 <div className="profile-field">
-                  <label>Correo electrónico</label>
-                  <input type="email" value={profile.email} readOnly />
+                  <label htmlFor="profile-email">Correo electrónico</label>
+                  <input id="profile-email" type="email" value={profile.email} readOnly />
                 </div>
 
                 <div className="profile-field">
-                  <label>Teléfono</label>
+                  <label htmlFor="profile-phone">Teléfono</label>
                   <input
+                    id="profile-phone"
                     type="text"
                     name="phone"
                     value={isEditing ? form.phone : profile.phone || "—"}
@@ -274,7 +277,7 @@ const ProfilePage = () => {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

@@ -5,8 +5,10 @@ import axios from "axios";
 // sin importar desde qué dispositivo se abra.
 const apiHost = typeof window !== "undefined" ? window.location.hostname : "127.0.0.1";
 
+// En producción se define VITE_API_URL (por ejemplo "/api", servido por el
+// mismo Nginx que el frontend). Sin ella se usa el puerto 8000 del mismo host.
 const api = axios.create({
-  baseURL: `http://${apiHost}:8000/api`,
+  baseURL: import.meta.env.VITE_API_URL || `http://${apiHost}:8000/api`,
   // Sin esto, una petición que no llega a ningún lado (backend caído,
   // host equivocado, firewall) se queda esperando para siempre y la
   // pantalla parece "cargando" eternamente en vez de mostrar un error.

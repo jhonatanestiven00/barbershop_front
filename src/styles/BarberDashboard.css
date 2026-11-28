@@ -106,7 +106,7 @@
 }
 
 .empty-state {
-  color: #8a7e6c;
+  color: #6f6454;
   font-style: italic;
   font-size: 0.9rem;
 }
@@ -154,7 +154,7 @@
   align-items: center;
   gap: 5px;
   font-size: 0.8rem;
-  color: #8a7e6c;
+  color: #6f6454;
 }
 
 .barber-appt-side {

@@ -1,4 +1,4 @@
-import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
+import { useState, useEffect, useRef, type ChangeEvent, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Sparkles,
@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { useBarberos } from "../hooks/useBarberos";
 import {
+  cancelAppointment,
   createAppointment,
+  rescheduleAppointment,
   getAppointments,
   getAvailability,
   type AvailabilitySlot,
@@ -33,6 +35,7 @@ import {
 import "../styles/BookingPage.css";
 import SiteNavbar from "../components/SiteNavbar";
 import AvailabilityCalendar from "../components/AvailabilityCalendar";
+import HelpPanel from "../components/HelpPanel";
 
 interface BookingLocationState {
   serviceId?: number;
@@ -52,6 +55,48 @@ const isCancelledStatus = (status: string) =>
 const getClientStatusLabel = (status: string) =>
   isCancelledStatus(status) ? "Cancelada" : "Agendada";
 
+// Las tarjetas son <div role="button">: Enter y Espacio deben activarlas
+// igual que un clic (WCAG 2.1.1 Teclado).
+const activateOnKey = (e: React.KeyboardEvent, action: () => void) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    action();
+  }
+};
+
+const BOOKING_HELP = [
+  {
+    question: "¿Cómo agendo mi cita?",
+    answer:
+      "Elige un servicio y a tu barbero. Luego escribe en el cuadro de texto cuándo quieres tu cita (por ejemplo: \"el jueves después de las 5pm\") y la inteligencia artificial te mostrará horarios libres. Selecciona uno y toca Confirmar cita.",
+  },
+  {
+    question: "¿Cómo veo horarios sugeridos con IA?",
+    answer:
+      "Debes escribir en el cuadro de texto lo que necesitas: el día, la franja o la hora que prefieres. La IA busca en la agenda real de tu barbero y te sugiere horarios que cumplan con lo que pediste. Mientras más específico seas, mejor serán las sugerencias.",
+  },
+  {
+    question: "¿Y los botones Hoy, Mañana y Fin de semana?",
+    answer:
+      "Son accesos rápidos: muestran los horarios libres de ese momento sin que tengas que escribir nada.",
+  },
+  {
+    question: "¿Qué significan los colores del calendario?",
+    answer:
+      "Verde: hay horarios libres. Azul: el barbero trabaja ese día pero ya está lleno. Gris: ese día no hay servicio.",
+  },
+  {
+    question: "¿Puedo cambiar lo que elegí?",
+    answer:
+      "Sí. Toca Cambiar en el servicio elegido, escoge otro barbero u horario, o usa Limpiar para empezar de nuevo.",
+  },
+  {
+    question: "¿Por qué no veo un horario que busco?",
+    answer:
+      "Solo se muestran horarios en los que sí se puede agendar. Si no aparece, no está disponible: prueba con otra hora u otro día.",
+  },
+];
+
 interface ConfirmedBooking {
   categoryName: string;
   serviceName: string;
@@ -59,7 +104,17 @@ interface ConfirmedBooking {
   price: string;
   date: string;
   time: string;
+  rescheduled?: boolean;
 }
+
+const formatBookingDate = (iso: string) =>
+  new Date(iso).toLocaleString("es-CO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 export default function BookingPage() {
   const { barberos } = useBarberos();
@@ -83,13 +138,20 @@ export default function BookingPage() {
   const [showManualPicker, setShowManualPicker] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<ConfirmedBooking | null>(null);
 
+  // ================== CANCELAR MI CITA ==================
+  const [confirmingCancelId, setConfirmingCancelId] = useState<number | null>(null);
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [listFeedback, setListFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // ================== REPROGRAMAR MI CITA (HU-04) ==================
+  const [reschedulingBooking, setReschedulingBooking] = useState<any | null>(null);
+
   // ================== HORARIOS SUGERIDOS ==================
   const [aiWhen, setAiWhen] = useState<SlotPreference | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const [aiResult, setAiResult] = useState<SuggestSlotsResponse | null>(null);
   const [appliedSlot, setAppliedSlot] = useState<string | null>(null);
-  const [showCustomInput, setShowCustomInput] = useState(false);
   const [customDescription, setCustomDescription] = useState("");
 
   // ================== SELECCIÓN MANUAL ==================
@@ -98,7 +160,7 @@ export default function BookingPage() {
   const [manualSlotsError, setManualSlotsError] = useState("");
   const [brokenPhotos, setBrokenPhotos] = useState<Set<number>>(new Set());
 
-  const BASE_URL = `http://${window.location.hostname}:8000`;
+  const BASE_URL = import.meta.env.VITE_API_URL ? "" : `http://${window.location.hostname}:8000`;
 
   const formatDateInput = (d: Date) => {
     const yyyy = d.getFullYear();
@@ -125,6 +187,30 @@ export default function BookingPage() {
       setBookings(data);
     } catch (error) {
       console.error("Error cargando citas:", error);
+    }
+  };
+
+  const handleCancelAppointment = async (id: number) => {
+    setCancellingId(id);
+    setListFeedback(null);
+    try {
+      await cancelAppointment(id);
+      setListFeedback({
+        type: "success",
+        text: "Tu cita fue cancelada y el horario quedó libre.",
+      });
+      await loadAppointments();
+    } catch (error: any) {
+      setListFeedback({
+        type: "error",
+        text:
+          error?.response?.data?.error ||
+          "No pudimos cancelar tu cita. Intenta de nuevo.",
+      });
+    } finally {
+      setCancellingId(null);
+      setConfirmingCancelId(null);
+      setTimeout(() => setListFeedback(null), 7000);
     }
   };
 
@@ -159,15 +245,48 @@ export default function BookingPage() {
     setAppliedSlot(null);
   };
 
+  const handleStartReschedule = (b: any) => {
+    // Misma cita, mismo barbero y servicio: el cliente solo elige el nuevo horario.
+    setReschedulingBooking(b);
+    setConfirmingCancelId(null);
+    setForm({ date: "", time: "", barberId: String(b.barber), serviceId: String(b.service) });
+    resetSuggestions();
+    setShowManualPicker(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleStopReschedule = () => {
+    setReschedulingBooking(null);
+    setForm({ date: "", time: "", barberId: "", serviceId: "" });
+    resetSuggestions();
+  };
+
   const handleBarberSelect = (id: string) => {
+    if (reschedulingBooking) return;
     setForm((prev) => ({ ...prev, barberId: id }));
     resetSuggestions();
   };
 
+  // Al elegir un servicio, la cuadrícula de tarjetas se reemplaza por el
+  // bloque "Servicio elegido" y la tarjeta enfocada desaparece: sin esto el
+  // foco del teclado cae en <body> y quien navega con teclado o lector de
+  // pantalla tiene que recorrer la página desde el inicio (WCAG 2.4.3).
+  const chosenServiceRef = useRef<HTMLDivElement>(null);
+  const refocusAfterPick = useRef(false);
+
   const handleServiceSelect = (id: string) => {
+    if (reschedulingBooking) return;
+    refocusAfterPick.current = true;
     setForm((prev) => ({ ...prev, serviceId: id }));
     resetSuggestions();
   };
+
+  useEffect(() => {
+    if (refocusAfterPick.current && form.serviceId) {
+      chosenServiceRef.current?.focus();
+      refocusAfterPick.current = false;
+    }
+  }, [form.serviceId]);
 
   const handleManualTimeChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setForm({ ...form, time: e.target.value });
@@ -248,7 +367,11 @@ export default function BookingPage() {
         end_datetime: end,
       };
 
-      await createAppointment(appointmentData);
+      if (reschedulingBooking) {
+        await rescheduleAppointment(reschedulingBooking.id, start);
+      } else {
+        await createAppointment(appointmentData);
+      }
 
       setConfirmedBooking({
         categoryName: selectedService?.category_name || "",
@@ -259,22 +382,30 @@ export default function BookingPage() {
         price: selectedService ? Number(selectedService.price).toLocaleString("es-CO") : "",
         date: form.date,
         time: form.time,
+        rescheduled: Boolean(reschedulingBooking),
       });
+      setReschedulingBooking(null);
       loadAppointments();
 
       setForm({ date: "", time: "", barberId: "", serviceId: "" });
       resetSuggestions();
       setShowManualPicker(false);
-    } catch (error: any) {
-      const detail =
-        error?.response?.data &&
-        (Object.values(error.response.data)[0] as any);
-      const text = Array.isArray(detail) ? detail[0] : detail;
-      showMessage(
-        text ||
-          "No pudimos agendar tu cita. Verifica los datos e intenta de nuevo.",
-        "error",
+    } catch {
+      // Un horario que ya no se puede agendar simplemente deja de estar
+      // disponible: no se explican reglas, se invita a elegir otro.
+      setForm((prev) => ({ ...prev, time: "" }));
+      setAppliedSlot(null);
+      setAiResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              suggested_slots: prev.suggested_slots.filter(
+                (slot) => slot !== appliedSlot,
+              ),
+            }
+          : prev,
       );
+      showMessage("Ese horario ya no está disponible. Elige otro.", "error");
     }
   };
 
@@ -309,7 +440,7 @@ export default function BookingPage() {
     }
   };
 
-  const handleCustomSubmit = (e: FormEvent) => {
+  const handleCustomSubmit = (e: { preventDefault: () => void }) => {
     e.preventDefault();
     if (customDescription.trim().length < 5) {
       setAiError("Cuéntanos un poco más sobre cuándo te gustaría tu cita.");
@@ -369,13 +500,13 @@ export default function BookingPage() {
       <div className="booking-page">
         <SiteNavbar variant="solid" showReserve={false} />
 
-        <div className="confirmation-screen">
+        <main className="confirmation-screen">
           <div className="confirmation-card">
             <div className="confirmation-icon">
               <CheckCircle2 size={40} />
             </div>
 
-            <h1>¡Cita confirmada!</h1>
+            <h1>{confirmedBooking.rescheduled ? "¡Cita reprogramada!" : "¡Cita confirmada!"}</h1>
             <p className="confirmation-subtitle">
               Te esperamos{firstName ? `, ${firstName}` : ""}. Guardamos los
               detalles de tu cita aquí abajo.
@@ -420,7 +551,7 @@ export default function BookingPage() {
               Listo
             </button>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -432,30 +563,43 @@ export default function BookingPage() {
       <div className="booking-intro">
         <h1>{firstName ? `¡Hola, ${firstName}! 👋` : "¡Bienvenido!"}</h1>
         <p>Agendemos tu próxima cita en tres simples pasos.</p>
+        <HelpPanel items={BOOKING_HELP} />
       </div>
 
-      <div className="booking-grid">
+      <main className="booking-grid">
         {/* FORM */}
         <div className="booking-card">
           <form onSubmit={handleSubmit} className="booking-form">
+            {reschedulingBooking && (
+              <div className="alert success reschedule-banner" role="status">
+                <span>
+                  Estás reprogramando tu cita de <strong>{reschedulingBooking.service_name}</strong> del{" "}
+                  {formatBookingDate(reschedulingBooking.start_datetime)}; se mantienen el servicio y el
+                  barbero. Elige el nuevo horario y confírmalo.
+                </span>
+                <button type="button" className="ai-link-btn" onClick={handleStopReschedule}>
+                  No reprogramar
+                </button>
+              </div>
+            )}
             {/* PASO 1: SERVICIO */}
             <div className="step">
-              <span className="step-label">
+              <h2 className="step-label">
                 1. {selectedService ? "Servicio elegido" : "Elige tu servicio"}
-              </span>
+              </h2>
 
               {selectedService ? (
-                <div className="service-chosen">
+                <div className="service-chosen" ref={chosenServiceRef} tabIndex={-1}>
                   <img
                     src={selectedService.image_url || fallbackServiceImage}
-                    alt={selectedService.name}
+                    alt=""
                     className="service-chosen-photo"
                     onError={(e) => {
                       e.currentTarget.src = fallbackServiceImage;
                     }}
                   />
                   <div className="service-chosen-info">
-                    <h4>{selectedService.name}</h4>
+                    <h3>{selectedService.name}</h3>
                     <div className="service-chosen-meta">
                       <span>
                         <Clock size={14} /> {selectedService.duration} min
@@ -465,32 +609,38 @@ export default function BookingPage() {
                       </span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="ai-link-btn"
-                    onClick={() => navigate("/servicios")}
-                  >
-                    Cambiar
-                  </button>
+                  {!reschedulingBooking && (
+                    <button
+                      type="button"
+                      className="ai-link-btn"
+                      onClick={() => navigate("/servicios")}
+                    >
+                      Cambiar
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="services-pick-grid">
                   {services.map((s) => (
                     <div
                       key={s.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={form.serviceId === String(s.id)}
                       className={`service-pick-card ${
                         form.serviceId === String(s.id) ? "selected" : ""
                       }`}
                       onClick={() => handleServiceSelect(String(s.id))}
+                      onKeyDown={(e) => activateOnKey(e, () => handleServiceSelect(String(s.id)))}
                     >
                       <img
                         src={s.image_url || fallbackServiceImage}
-                        alt={s.name}
+                        alt=""
                         onError={(e) => {
                           e.currentTarget.src = fallbackServiceImage;
                         }}
                       />
-                      <h4>{s.name}</h4>
+                      <h3>{s.name}</h3>
                       <p>
                         {s.duration} min · ${Number(s.price).toLocaleString("es-CO")}
                       </p>
@@ -502,15 +652,19 @@ export default function BookingPage() {
 
             {/* PASO 2: BARBERO */}
             <div className="step">
-              <span className="step-label">2. Elige tu barbero</span>
+              <h2 className="step-label">2. Elige tu barbero</h2>
               <div className="barbers-grid">
                 {barberos?.map((b: any) => (
                   <div
                     key={b.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={form.barberId === String(b.id)}
                     className={`barber-card ${
                       form.barberId === String(b.id) ? "selected" : ""
                     }`}
                     onClick={() => handleBarberSelect(String(b.id))}
+                    onKeyDown={(e) => activateOnKey(e, () => handleBarberSelect(String(b.id)))}
                   >
                     {b.image_url && !brokenPhotos.has(b.id) ? (
                       <img
@@ -519,7 +673,7 @@ export default function BookingPage() {
                             ? b.image_url
                             : `${BASE_URL}${b.image_url}`
                         }
-                        alt={`${b.first_name} ${b.last_name}`.trim() || b.username}
+                        alt=""
                         className="barber-photo"
                         onError={() =>
                           setBrokenPhotos((prev) => new Set(prev).add(b.id))
@@ -531,9 +685,9 @@ export default function BookingPage() {
                       </div>
                     )}
 
-                    <h4>
+                    <h3>
                       {b.first_name} {b.last_name}
-                    </h4>
+                    </h3>
                     <p>{b.role_display}</p>
                   </div>
                 ))}
@@ -542,51 +696,68 @@ export default function BookingPage() {
 
             {/* PASO 3: HORARIOS SUGERIDOS */}
             <div className="step">
-              <span className="step-label">3. Ver horarios sugeridos</span>
+              <h2 className="step-label">3. Elige tu horario</h2>
 
               {!form.barberId || !form.serviceId ? (
                 <p className="ai-hint">
-                  Elige tu barbero y tu servicio para ver horarios sugeridos.
+                  Elige tu servicio y tu barbero para ver horarios.
                 </p>
               ) : (
                 <>
-                  <div className="ai-quick-buttons">
-                    {QUICK_OPTIONS.map(({ value, label, icon: Icon }) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={`ai-quick-btn ${aiWhen === value ? "active" : ""}`}
-                        onClick={() => runSuggestSlots(value)}
-                        disabled={aiLoading}
-                      >
-                        <Icon size={15} />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {!showCustomInput ? (
-                    <button
-                      type="button"
-                      className="ai-link-btn"
-                      onClick={() => setShowCustomInput(true)}
-                    >
-                      ¿Buscas algo más específico?
-                    </button>
-                  ) : (
-                    <form onSubmit={handleCustomSubmit} className="ai-custom-form">
+                  <div className="ai-custom-form" role="group" aria-label="Sugerencia de horarios con IA">
+                    <label htmlFor="ai-description" className="ai-ask-label">
+                      <Sparkles size={15} aria-hidden="true" />
+                      Cuéntale a la IA qué horario necesitas
+                    </label>
+                    <p className="ai-ask-hint">
+                      Para ver horarios sugeridos con IA, escribe lo que
+                      necesitas: el día, la franja o la hora que prefieres.
+                    </p>
+                    <div className="ai-ask-row">
                       <input
+                        id="ai-description"
                         type="text"
                         value={customDescription}
                         onChange={(e) => setCustomDescription(e.target.value)}
                         placeholder="Ej: el jueves después de las 5pm"
                         disabled={aiLoading}
+                        onKeyDown={(e) => {
+                          // Está dentro del formulario de la cita: Enter no
+                          // debe enviarlo, solo pedir las sugerencias.
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleCustomSubmit(e);
+                          }
+                        }}
                       />
-                      <button className="btn ghost" type="submit" disabled={aiLoading}>
-                        <Sparkles size={15} /> Buscar
+                      <button
+                        className="btn primary"
+                        type="button"
+                        onClick={handleCustomSubmit}
+                        disabled={aiLoading}
+                      >
+                        <Sparkles size={15} /> Sugerir con IA
                       </button>
-                    </form>
-                  )}
+                    </div>
+                  </div>
+
+                  <div className="ai-quick-group">
+                    <span className="ai-quick-label">O usa un acceso rápido:</span>
+                    <div className="ai-quick-buttons">
+                      {QUICK_OPTIONS.map(({ value, label, icon: Icon }) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={`ai-quick-btn ${aiWhen === value ? "active" : ""}`}
+                          onClick={() => runSuggestSlots(value)}
+                          disabled={aiLoading}
+                        >
+                          <Icon size={15} />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   {aiLoading && (
                     <div className="ai-loading">
@@ -598,8 +769,20 @@ export default function BookingPage() {
                   {aiError && <div className="alert error">{aiError}</div>}
 
                   {aiResult && (
-                    <div className="ai-result">
+                    <div className="ai-result" aria-live="polite">
+                      {aiWhen === "custom" && (
+                        <span className="ai-badge">
+                          <Sparkles size={13} aria-hidden="true" />
+                          Sugerido con IA
+                        </span>
+                      )}
                       <p className="ai-message">{aiResult.message}</p>
+                      {aiWhen === "custom" && aiResult.suggested_slots.length > 0 && !aiResult.personalized && (
+                        <p className="ai-criterion">
+                          Son horarios libres de tu barbero que coinciden con lo
+                          que escribiste.
+                        </p>
+                      )}
 
                       {aiResult.suggested_slots.length > 0 && aiResult.tips && (
                         <div className="ai-tip">
@@ -761,13 +944,14 @@ export default function BookingPage() {
                     : undefined
                 }
               >
-                Confirmar cita
+                {reschedulingBooking ? "Confirmar nuevo horario" : "Confirmar cita"}
               </button>
 
               <button
                 type="button"
                 className="btn ghost"
                 onClick={() => {
+                  setReschedulingBooking(null);
                   setForm({ date: "", time: "", barberId: "", serviceId: "" });
                   resetSuggestions();
                 }}
@@ -782,13 +966,22 @@ export default function BookingPage() {
         <div className="booking-list">
           <div className="booking-list-header">
             <div>
-              <h3>Tus citas</h3>
+              <h2>Tus citas</h2>
               <p className="muted">Aquí verás lo que has agendado.</p>
             </div>
             <button type="button" className="btn ghost small" onClick={loadAppointments}>
               Actualizar
             </button>
           </div>
+
+          {listFeedback && (
+            <div
+              className={`alert ${listFeedback.type} booking-list-feedback`}
+              role={listFeedback.type === "error" ? "alert" : "status"}
+            >
+              {listFeedback.text}
+            </div>
+          )}
 
           {bookings.length === 0 && (
             <p className="empty-state">Aún no tienes citas agendadas.</p>
@@ -801,7 +994,7 @@ export default function BookingPage() {
                   <span className="booking-name">{b.service_name}</span>
                   <span className="booking-meta">con {b.barber_name}</span>
                   <span className="booking-service">
-                    {new Date(b.start_datetime).toLocaleString()}
+                    {formatBookingDate(b.start_datetime)}
                   </span>
                 </div>
                 <span
@@ -811,11 +1004,62 @@ export default function BookingPage() {
                 >
                   {getClientStatusLabel(b.status)}
                 </span>
+
+                {b.can_cancel && confirmingCancelId !== b.id && (
+                  <div className="booking-item-actions">
+                    <button
+                      type="button"
+                      className="btn ghost small"
+                      onClick={() => handleStartReschedule(b)}
+                      disabled={reschedulingBooking?.id === b.id}
+                    >
+                      {reschedulingBooking?.id === b.id ? "Reprogramando…" : "Reprogramar"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn ghost small"
+                      onClick={() => setConfirmingCancelId(b.id)}
+                      aria-label={`Cancelar cita de ${b.service_name}, ${formatBookingDate(b.start_datetime)}`}
+                    >
+                      Cancelar cita
+                    </button>
+                  </div>
+                )}
+
+                {confirmingCancelId === b.id && (
+                  <div className="booking-item-actions booking-cancel-confirm" role="group" aria-label="Confirmar cancelación">
+                    <span>¿Seguro que quieres cancelarla?</span>
+                    <button
+                      type="button"
+                      className="btn danger small"
+                      disabled={cancellingId === b.id}
+                      onClick={() => handleCancelAppointment(b.id)}
+                    >
+                      {cancellingId === b.id ? "Cancelando…" : "Sí, cancelar"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn ghost small"
+                      disabled={cancellingId === b.id}
+                      onClick={() => setConfirmingCancelId(null)}
+                    >
+                      No, mantenerla
+                    </button>
+                  </div>
+                )}
+
+                {b.status === "scheduled" &&
+                  !b.can_cancel &&
+                  new Date(b.start_datetime) > new Date() && (
+                    <p className="booking-item-note">
+                      Ya no se puede cancelar: falta menos de 1 hora para la cita.
+                    </p>
+                  )}
               </li>
             ))}
           </ul>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -80,7 +80,7 @@ const RegisterPage = () => {
     <div className="auth-page">
       <SiteNavbar variant="solid" showReserve={false} />
 
-      <div className="auth-content">
+      <main className="auth-content">
         <div className="auth-card">
           <h1 className="auth-title">Crea tu cuenta</h1>
           <div className="auth-divider" />
@@ -88,8 +88,9 @@ const RegisterPage = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="input-group">
-              <label>Correo electrónico</label>
+              <label htmlFor="reg-email">Correo electrónico</label>
               <input
+                id="reg-email"
                 type="email"
                 name="email"
                 value={form.email}
@@ -100,8 +101,9 @@ const RegisterPage = () => {
             </div>
 
             <div className="input-group">
-              <label>Nombre</label>
+              <label htmlFor="reg-first_name">Nombre</label>
               <input
+                id="reg-first_name"
                 type="text"
                 name="first_name"
                 value={form.first_name}
@@ -112,8 +114,9 @@ const RegisterPage = () => {
             </div>
 
             <div className="input-group">
-              <label>Teléfono</label>
+              <label htmlFor="reg-phone">Teléfono</label>
               <input
+                id="reg-phone"
                 type="tel"
                 name="phone"
                 value={form.phone}
@@ -124,10 +127,11 @@ const RegisterPage = () => {
             </div>
 
             <div className="input-group">
-              <label>Contraseña</label>
+              <label htmlFor="reg-password">Contraseña</label>
               <div className="password-field">
                 <input
-                  type={showPassword ? "text" : "password"}
+                  id="reg-password"
+                type={showPassword ? "text" : "password"}
                   name="password"
                   value={form.password}
                   onChange={handleChange}
@@ -140,7 +144,6 @@ const RegisterPage = () => {
                   className="password-toggle"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -148,10 +151,11 @@ const RegisterPage = () => {
             </div>
 
             <div className="input-group">
-              <label>Confirmar contraseña</label>
+              <label htmlFor="reg-password2">Confirmar contraseña</label>
               <div className="password-field">
                 <input
-                  type={showPassword2 ? "text" : "password"}
+                  id="reg-password2"
+                type={showPassword2 ? "text" : "password"}
                   name="password2"
                   value={form.password2}
                   onChange={handleChange}
@@ -164,7 +168,6 @@ const RegisterPage = () => {
                   className="password-toggle"
                   onClick={() => setShowPassword2((prev) => !prev)}
                   aria-label={showPassword2 ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  tabIndex={-1}
                 >
                   {showPassword2 ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -172,14 +175,14 @@ const RegisterPage = () => {
             </div>
 
             {error && (
-              <div className="auth-alert error">
+              <div className="auth-alert error" role="alert">
                 <XCircle size={18} />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="auth-alert success">
+              <div className="auth-alert success" role="status">
                 <CheckCircle2 size={18} />
                 <span>Cuenta creada con éxito. Te estamos redirigiendo…</span>
               </div>
@@ -201,7 +204,7 @@ const RegisterPage = () => {
             ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

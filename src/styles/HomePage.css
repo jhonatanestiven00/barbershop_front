@@ -20,6 +20,10 @@ body {
   box-sizing: border-box;
   background-size: cover;
   background-position: center;
+  /* Color de respaldo oscuro: si la foto tarda o falla, el texto claro del
+     hero sigue teniendo contraste (WCAG 1.4.3) y las herramientas miden
+     contra este color y no contra el crema de la página. */
+  background-color: #140d06;
   display: flex;
   align-items: center;
 }

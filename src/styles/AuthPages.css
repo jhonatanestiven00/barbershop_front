@@ -75,7 +75,8 @@
 .auth-card .input-group input:focus {
   border-color: #c99a5b;
   background-color: #fff;
-  outline: none;
+  outline: 2px solid #85601a;
+  outline-offset: 1px;
 }
 
 /* Campo de contraseña con botón de mostrar/ocultar */
@@ -195,7 +196,7 @@
 }
 
 .auth-footer a {
-  color: #c99a5b;
+  color: #85601a;
   font-weight: 700;
   text-decoration: none;
 }

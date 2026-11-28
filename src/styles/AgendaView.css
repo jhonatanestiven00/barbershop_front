@@ -59,7 +59,7 @@
 }
 
 .agenda-empty {
-  color: #8a7e6c;
+  color: #6f6454;
   font-style: italic;
   font-size: 0.85rem;
   margin: 0;
@@ -94,7 +94,7 @@
   justify-content: center;
   padding-top: 3px;
   font-size: 0.68rem;
-  color: #a39a8a;
+  color: #6f6454;
   box-sizing: border-box;
   border-top: 1px solid #f2ede1;
 }
@@ -130,7 +130,7 @@
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #8a7e6c;
+  color: #6f6454;
 }
 
 .agenda-day-num {
@@ -141,7 +141,7 @@
 }
 
 .today .agenda-day-num {
-  color: #b8863f;
+  color: #85601a;
 }
 
 .agenda-day-body {
