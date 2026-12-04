@@ -135,10 +135,10 @@ const AdminAppointments = ({ notify }: Props) => {
               </dl>
               {a.status === "scheduled" && (
                 <div className="adm-card-actions">
-                  <button type="button" className="adm-btn small ghost" onClick={() => setPending({ appt: a, action: "completed" })}>
+                  <button type="button" className="adm-btn small ghost" aria-label={`Completar la cita de ${a.client_name}`} onClick={() => setPending({ appt: a, action: "completed" })}>
                     <Check size={14} aria-hidden="true" /> Completar
                   </button>
-                  <button type="button" className="adm-btn small ghost danger-text" onClick={() => setPending({ appt: a, action: "cancelled_barber" })}>
+                  <button type="button" className="adm-btn small ghost danger-text" aria-label={`Cancelar la cita de ${a.client_name}`} onClick={() => setPending({ appt: a, action: "cancelled_barber" })}>
                     <X size={14} aria-hidden="true" /> Cancelar
                   </button>
                 </div>

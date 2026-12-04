@@ -180,15 +180,15 @@ const AdminPeople = ({ role, notify }: Props) => {
                 <span>Desde {new Date(u.date_joined).toLocaleDateString("es-CO", { month: "short", year: "numeric" })}</span>
               </div>
               <div className="adm-card-actions">
-                <button type="button" className="adm-btn small ghost" onClick={() => openEdit(u)}>
+                <button type="button" className="adm-btn small ghost" aria-label={`Editar a ${u.first_name} ${u.last_name}`.trim()} onClick={() => openEdit(u)}>
                   <Pencil size={14} aria-hidden="true" /> Editar
                 </button>
                 {role === "barber" && (
-                  <button type="button" className="adm-btn small ghost" onClick={() => setScheduleFor(u)}>
+                  <button type="button" className="adm-btn small ghost" aria-label={`Horario de ${u.first_name} ${u.last_name}`.trim()} onClick={() => setScheduleFor(u)}>
                     <CalendarClock size={14} aria-hidden="true" /> Horario
                   </button>
                 )}
-                <button type="button" className="adm-btn small ghost" onClick={() => setToToggle(u)}>
+                <button type="button" className="adm-btn small ghost" aria-label={`${u.is_active ? "Desactivar" : "Activar"} a ${u.first_name} ${u.last_name}`.trim()} onClick={() => setToToggle(u)}>
                   <Power size={14} aria-hidden="true" /> {u.is_active ? "Desactivar" : "Activar"}
                 </button>
               </div>

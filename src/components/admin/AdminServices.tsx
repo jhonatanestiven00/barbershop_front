@@ -213,12 +213,13 @@ const AdminServices = ({ notify }: Props) => {
                 <span>{s.duration} min</span>
               </div>
               <div className="adm-card-actions">
-                <button type="button" className="adm-btn small ghost" onClick={() => openEdit(s)}>
+                <button type="button" className="adm-btn small ghost" aria-label={`Editar ${s.name}`} onClick={() => openEdit(s)}>
                   <Pencil size={14} aria-hidden="true" /> Editar
                 </button>
                 <LoadingButton
                   type="button"
                   className="adm-btn small ghost"
+                  aria-label={`${s.is_active ? "Desactivar" : "Activar"} ${s.name}`}
                   onClick={() => flip(s)}
                   loading={togglingId === s.id}
                   loadingText={s.is_active ? "Desactivando…" : "Activando…"}
